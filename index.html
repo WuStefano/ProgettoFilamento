@@ -12,8 +12,17 @@
     <meta name="theme-color" content="#0b0d11">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2300ae42'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffffff'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2300ae42'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffffff'/%3E%3C/svg%3E">
-    <!-- Web App Manifest integrato per installazione PWA (standalone) -->
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22FilamentTracker%22%2C%22short_name%22%3A%22FilamentTracker%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0d11%22%2C%22theme_color%22%3A%22%2300ae42%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'48'%2520fill%3D'%252300ae42'%2F%253E%253Ccircle%2520cx%3D'96'%2520cy%3D'96'%2520r%3D'54'%2520fill%3D'none'%2520stroke%3D'%2523ffffff'%2520stroke-width%3D'15'%2F%253E%253Ccircle%2520cx%3D'96'%2520cy%3D'96'%2520r%3D'18'%2520fill%3D'%2523ffffff'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    <!-- Web App Manifest reale per compatibilità completa PWA (Samsung Internet / Chrome) -->
+    <link rel="manifest" href="./manifest.json">
+    <script>
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Registrazione Service Worker fallita:', err);
+                });
+            });
+        }
+    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -902,6 +911,11 @@
 
         // Inizializza Firebase
         async function initFirebase() {
+            // Mostra subito i dati locali così l'app è utilizzabile immediatamente
+            loadLocalSpools();
+            renderInventory();
+            document.getElementById('loadingState')?.classList.add('hidden');
+
             try {
                 // Configurazione Firebase personale inserita automaticamente
                 const defaultFirebaseConfig = {
@@ -931,23 +945,17 @@
                         setSyncStatus('online', label);
                         listenToSpools();
                     } else {
-                        setSyncStatus('offline', 'Accedi per sincronizzare');
-                        document.getElementById('loadingState').classList.add('hidden');
+                        setSyncStatus('offline', 'Modalità locale (accedi al Cloud)');
                         loadLocalSpools();
                         renderInventory();
                     }
                 });
 
-                // Se non c'è ancora un utente loggato, usa Custom Token o accesso anonimo iniziale
-                if (!auth.currentUser) {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth).catch(() => {
-                            document.getElementById('loadingState').classList.add('hidden');
-                            enableLocalFallback('Modalità locale (accedi al Cloud)');
-                        });
-                    }
+                // Se c'è un token personalizzato di ambiente, usalo; altrimenti lascia l'utente libero di accedere o usare in locale
+                if (!auth.currentUser && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+                } else if (!auth.currentUser) {
+                    setSyncStatus('offline', 'Modalità locale (accedi al Cloud)');
                 }
 
             } catch (error) {
@@ -988,7 +996,7 @@
             const errBox = document.getElementById('authErrorMsg');
             errBox.classList.add('hidden');
             if (!auth) {
-                errBox.textContent = 'Firebase non inizializzato.';
+                errBox.textContent = 'Connessione Cloud non pronta. Ricarica la pagina e riprova.';
                 errBox.classList.remove('hidden');
                 return;
             }
@@ -998,7 +1006,54 @@
                 closeAuthModal();
                 showToast('Accesso con Google effettuato!');
             } catch (err) {
-                errBox.textContent = err.message || 'Errore accesso Google';
+                console.error('Errore Google login:', err);
+                const code = err?.code || '';
+                if (code === 'auth/popup-blocked') {
+                    errBox.textContent = 'Il browser ha bloccato la finestra di Google. Consenti i popup o accedi con Email e Password.';
+                } else if (code === 'auth/unauthorized-domain') {
+                    errBox.textContent = 'Dominio non autorizzato su Firebase. Aggiungi questo dominio in Authentication → Settings → Authorized domains.';
+                } else if (code === 'auth/operation-not-allowed') {
+                    errBox.textContent = 'Accesso con Google non attivato su Firebase (Authentication → Sign-in method).';
+                } else {
+                    errBox.textContent = err.message || 'Errore durante l\'accesso con Google.';
+                }
+                errBox.classList.remove('hidden');
+            }
+        };
+
+        window.handleEmailAuth = async function(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('authErrorMsg');
+            errBox.classList.add('hidden');
+            const email = document.getElementById('authEmailInput').value.trim();
+            const password = document.getElementById('authPasswordInput').value;
+            if (!auth) {
+                errBox.textContent = 'Connessione Cloud non pronta. Ricarica la pagina e riprova.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                if (window._authMode === 'register') {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast('Account creato e connesso al cloud!');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast('Accesso effettuato!');
+                }
+                closeAuthModal();
+            } catch (err) {
+                console.error('Errore Email auth:', err);
+                const code = err?.code || '';
+                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                    errBox.textContent = 'Email o password non corretti.';
+                } else if (code === 'auth/email-already-in-use') {
+                    errBox.textContent = 'Questa email è già registrata. Usa il tasto Accedi.';
+                } else if (code === 'auth/operation-not-allowed') {
+                    errBox.textContent = 'Accesso Email/Password non attivato su Firebase (Authentication → Sign-in method).';
+                } else {
+                    errBox.textContent = err.message || 'Credenziali non valide o errore di rete.';
+                }
                 errBox.classList.remove('hidden');
             }
         };
