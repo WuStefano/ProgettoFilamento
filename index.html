@@ -567,6 +567,21 @@
                     </label>
                 </div>
 
+                <!-- Prezzo finale personalizzato (sconto o aggiunta manuale) -->
+                <div class="bg-[#0b0d11] border border-bambu-border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex-1">
+                        <label for="qCustomPrice" class="block text-xs font-medium text-gray-300">Prezzo finale scelto (€ opzionale)</label>
+                        <p class="text-[11px] text-gray-500">Scrivi la cifra esatta per applicare uno sconto o un arrotondamento manuale.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="number" id="qCustomPrice" step="0.50" min="0" placeholder="Auto" oninput="calculateQuote()"
+                            class="w-28 bg-bambu-card border border-bambu-border rounded-xl px-3 py-2 text-sm font-bold text-white text-center focus:outline-none focus:border-bambu-500">
+                        <button type="button" onclick="document.getElementById('qCustomPrice').value=''; calculateQuote();" class="px-2.5 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 transition" title="Ripristina prezzo calcolato">
+                            Auto
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Riepilogo Costi -->
                 <div class="bg-[#0b0d11] border border-bambu-border rounded-2xl p-4 space-y-3">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -592,9 +607,10 @@
                         <div class="text-xs text-gray-400 space-y-0.5">
                             <p>Costo vivo: <span id="qOutBaseCost" class="text-gray-200 font-semibold">0,00 €</span></p>
                             <p>Guadagno netto: <span id="qOutProfit" class="text-bambu-400 font-semibold">0,00 €</span></p>
+                            <p id="qOutDiff" class="hidden text-[11px] font-medium"></p>
                         </div>
                         <div class="sm:text-right">
-                            <p class="text-[11px] uppercase tracking-wider text-gray-400">Prezzo finale consigliato</p>
+                            <p id="qOutFinalLabel" class="text-[11px] uppercase tracking-wider text-gray-400">Prezzo finale consigliato</p>
                             <p id="qOutFinalPrice" class="text-2xl font-bold text-white leading-tight">0,00 €</p>
                             <p id="qOutVatNote" class="text-[11px] text-gray-400">IVA esclusa</p>
                         </div>
@@ -1555,6 +1571,8 @@
             const markupPct = Number(document.getElementById('qMarkup').value) || 0;
             const riskPct = Number(document.getElementById('qFailureRisk').value) || 0;
             const includeVat = document.getElementById('qIncludeVat').checked;
+            const customPriceRaw = document.getElementById('qCustomPrice').value.trim();
+            const hasCustomPrice = customPriceRaw !== '' && !isNaN(Number(customPriceRaw));
 
             const filamentCost = (weightG / 1000) * pricePerKg;
             const energyCost = (watts / 1000) * hours * energyRate;
@@ -1562,21 +1580,48 @@
             const subTotal = filamentCost + energyCost + depreciationCost + extraCost;
             const riskCost = subTotal * (riskPct / 100);
             const baseCost = subTotal + riskCost;
-            const profit = baseCost * (markupPct / 100);
-            const netPrice = baseCost + profit;
-            const finalPrice = includeVat ? netPrice * 1.22 : netPrice;
+            const recommendedProfit = baseCost * (markupPct / 100);
+            const recommendedNet = baseCost + recommendedProfit;
+            const recommendedFinal = includeVat ? recommendedNet * 1.22 : recommendedNet;
+
+            let finalPrice = recommendedFinal;
+            let profit = recommendedProfit;
+
+            const diffEl = document.getElementById('qOutDiff');
+            const labelEl = document.getElementById('qOutFinalLabel');
+
+            if (hasCustomPrice) {
+                finalPrice = Number(customPriceRaw);
+                const chosenNet = includeVat ? (finalPrice / 1.22) : finalPrice;
+                profit = chosenNet - baseCost;
+                const diff = finalPrice - recommendedFinal;
+                const sign = diff > 0 ? '+' : '';
+                labelEl.textContent = 'Prezzo finale scelto';
+                diffEl.textContent = `Consigliato: ${formatEuro(recommendedFinal)} (${sign}${formatEuro(diff)})`;
+                diffEl.className = diff < 0
+                    ? 'text-[11px] font-medium text-amber-400'
+                    : 'text-[11px] font-medium text-bambu-400';
+                diffEl.classList.remove('hidden');
+            } else {
+                labelEl.textContent = 'Prezzo finale consigliato';
+                diffEl.classList.add('hidden');
+            }
+
+            const profitEl = document.getElementById('qOutProfit');
+            profitEl.textContent = formatEuro(profit);
+            profitEl.className = profit < 0 ? 'text-red-400 font-semibold' : 'text-bambu-400 font-semibold';
 
             document.getElementById('qOutFilament').textContent = formatEuro(filamentCost);
             document.getElementById('qOutEnergy').textContent = formatEuro(energyCost);
             document.getElementById('qOutDepreciation').textContent = formatEuro(depreciationCost);
             document.getElementById('qOutExtra').textContent = formatEuro(extraCost + riskCost);
             document.getElementById('qOutBaseCost').textContent = formatEuro(baseCost);
-            document.getElementById('qOutProfit').textContent = formatEuro(profit);
             document.getElementById('qOutFinalPrice').textContent = formatEuro(finalPrice);
             document.getElementById('qOutVatNote').textContent = includeVat ? 'IVA 22% inclusa' : 'IVA esclusa';
         };
 
         window.saveCurrentQuote = async function() {
+            const customPriceRaw = document.getElementById('qCustomPrice').value.trim();
             const quote = {
                 projectName: document.getElementById('qProjectName').value.trim() || 'Stampa 3D senza nome',
                 spoolId: document.getElementById('qSpoolSelect').value || '',
@@ -1592,6 +1637,7 @@
                 failureRisk: Number(document.getElementById('qFailureRisk').value) || 0,
                 markup: Number(document.getElementById('qMarkup').value) || 0,
                 includeVat: document.getElementById('qIncludeVat').checked,
+                customPrice: customPriceRaw !== '' ? Number(customPriceRaw) : null,
                 finalPriceText: document.getElementById('qOutFinalPrice').textContent,
                 createdAt: Date.now()
             };
@@ -1631,6 +1677,7 @@
             document.getElementById('qFailureRisk').value = q.failureRisk ?? 10;
             document.getElementById('qMarkup').value = q.markup ?? 100;
             document.getElementById('qIncludeVat').checked = !!q.includeVat;
+            document.getElementById('qCustomPrice').value = (q.customPrice !== null && q.customPrice !== undefined) ? q.customPrice : '';
             calculateQuote();
             showToast('Preventivo caricato!');
         };
