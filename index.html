@@ -37,7 +37,7 @@
                         bambu: {
                             50: '#f0fdf4',
                             400: '#4ade80',
-                            500: '#00ae42', // Verde stile Bambu Lab
+                            500: '#00ae42',
                             600: '#008c35',
                             dark: '#0f1115',
                             card: '#161920',
@@ -55,7 +55,6 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* Stili personalizzati e scrollbar discreta */
         body {
             background-color: #0b0d11;
             color: #f3f4f6;
@@ -79,7 +78,6 @@
         .touch-btn {
             touch-action: manipulation;
         }
-        /* Animazione morbida per i modali */
         @keyframes modalIn {
             from { opacity: 0; transform: scale(0.95) translateY(10px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
@@ -110,10 +108,10 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Toggle Vista Griglia / Tabella (solo su PC/Tablet) -->
                 <div class="hidden md:flex bg-bambu-card border border-bambu-border rounded-lg p-1">
-                    <button id="viewGridBtn" onclick="setViewMode('grid')" class="p-1.5 rounded-md bg-gray-700/60 text-white transition" title="Vista a schede">
+                    <button id="viewGridBtn" onclick="setViewMode('grid')" class="p-1.5 rounded-md text-gray-400 hover:text-white transition" title="Vista a schede">
                         <i data-lucide="layout-grid" class="w-4 h-4"></i>
                     </button>
-                    <button id="viewTableBtn" onclick="setViewMode('table')" class="p-1.5 rounded-md text-gray-400 hover:text-white transition" title="Vista a tabella">
+                    <button id="viewTableBtn" onclick="setViewMode('table')" class="p-1.5 rounded-md bg-gray-700/60 text-white transition" title="Vista a tabella">
                         <i data-lucide="list" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -144,7 +142,6 @@
 
         <!-- Dashboard Riassuntiva -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <!-- Totale Bobine -->
             <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 flex flex-col justify-between">
                 <div class="flex items-center justify-between text-gray-400 mb-2">
                     <span class="text-xs font-medium uppercase tracking-wider">Bobine Totali</span>
@@ -156,7 +153,6 @@
                 </div>
             </div>
 
-            <!-- Peso Rimanente -->
             <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 flex flex-col justify-between">
                 <div class="flex items-center justify-between text-gray-400 mb-2">
                     <span class="text-xs font-medium uppercase tracking-wider">Peso Totale</span>
@@ -168,7 +164,6 @@
                 </div>
             </div>
 
-            <!-- In Esaurimento -->
             <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 flex flex-col justify-between">
                 <div class="flex items-center justify-between text-gray-400 mb-2">
                     <span class="text-xs font-medium uppercase tracking-wider">In Esaurimento</span>
@@ -180,7 +175,6 @@
                 </div>
             </div>
 
-            <!-- Valore Stimato -->
             <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 flex flex-col justify-between">
                 <div class="flex items-center justify-between text-gray-400 mb-2">
                     <span class="text-xs font-medium uppercase tracking-wider">Valore Totale</span>
@@ -196,26 +190,15 @@
         <!-- Barra di Ricerca e Filtri -->
         <section class="bg-bambu-card border border-bambu-border rounded-2xl p-3 sm:p-4 space-y-3">
             <div class="flex flex-col sm:flex-row gap-3">
-                <!-- Campo Ricerca -->
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="searchInput" oninput="renderInventory()" placeholder="Cerca per marca, colore, materiale o note..." 
                         class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bambu-500 transition">
                 </div>
-                <!-- Select Materiale -->
                 <div class="flex gap-2">
-                    <select id="filterMaterial" onchange="renderInventory()" class="flex-1 sm:w-40 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
+                    <select id="filterMaterial" onchange="renderInventory()" class="flex-1 sm:w-44 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
                         <option value="all">Tutti i materiali</option>
-                        <option value="PLA">PLA</option>
-                        <option value="PLA Matte">PLA Matte</option>
-                        <option value="PLA+">PLA+</option>
-                        <option value="PETG">PETG</option>
-                        <option value="TPU">TPU</option>
-                        <option value="ABS">ABS</option>
-                        <option value="ASA">ASA</option>
-                        <option value="Altro">Altro</option>
                     </select>
-                    <!-- Select Stato -->
                     <select id="filterStatus" onchange="renderInventory()" class="flex-1 sm:w-44 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
                         <option value="all">Tutti gli stati</option>
                         <option value="Nuova">Nuova</option>
@@ -233,7 +216,7 @@
             <p class="text-sm text-gray-400">Sincronizzazione con il cloud in corso...</p>
         </div>
 
-        <!-- Stato Vuoto (Nessun filamento) -->
+        <!-- Stato Vuoto -->
         <div id="emptyState" class="hidden bg-bambu-card border border-bambu-border border-dashed rounded-2xl p-10 text-center space-y-4">
             <div class="w-14 h-14 bg-gray-800 rounded-2xl flex items-center justify-center mx-auto text-gray-400">
                 <i data-lucide="package-open" class="w-7 h-7"></i>
@@ -252,10 +235,10 @@
             </div>
         </div>
 
-        <!-- Contenitore Vista Griglia (Schede Mobile & Desktop) -->
+        <!-- Contenitore Vista Griglia (Mobile & Desktop opzionale) -->
         <section id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
 
-        <!-- Contenitore Vista Tabella (Solo Desktop quando selezionata) -->
+        <!-- Contenitore Vista Tabella (Default su Desktop) -->
         <section id="inventoryTableContainer" class="hidden bg-bambu-card border border-bambu-border rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -297,21 +280,27 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1.5">Marca *</label>
-                        <input type="text" id="inputBrand" required placeholder="es. Bambu Lab, eSun, Sunlu" 
+                        <input type="text" id="inputBrand" list="brandOptions" required placeholder="Seleziona o scrivi marca" 
                             class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
+                        <datalist id="brandOptions">
+                            <option value="Bambu Lab"></option>
+                            <option value="eSun"></option>
+                            <option value="Sunlu"></option>
+                            <option value="Polymaker"></option>
+                            <option value="Prusament"></option>
+                            <option value="Creality"></option>
+                            <option value="Elegoo"></option>
+                            <option value="Eryone"></option>
+                            <option value="Overture"></option>
+                            <option value="Anycubic"></option>
+                            <option value="Geeetech"></option>
+                            <option value="FormFutura"></option>
+                            <option value="Altro"></option>
+                        </datalist>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1.5">Materiale *</label>
-                        <select id="inputMaterial" required class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                            <option value="PLA">PLA</option>
-                            <option value="PLA Matte">PLA Matte</option>
-                            <option value="PLA+">PLA+</option>
-                            <option value="PETG">PETG</option>
-                            <option value="TPU">TPU</option>
-                            <option value="ABS">ABS</option>
-                            <option value="ASA">ASA</option>
-                            <option value="Altro">Altro</option>
-                        </select>
+                        <select id="inputMaterial" required class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500"></select>
                     </div>
                 </div>
 
@@ -331,16 +320,16 @@
                     </div>
                 </div>
 
-                <!-- Pesi -->
+                <!-- Pesi (supportano decimali) -->
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1.5">Peso Iniziale (g) *</label>
-                        <input type="number" id="inputInitialWeight" required min="50" max="10000" value="1000" 
+                        <input type="number" step="0.01" id="inputInitialWeight" required min="1" max="10000" value="1000" 
                             class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1.5">Peso Rimanente (g) *</label>
-                        <input type="number" id="inputRemainingWeight" required min="0" max="10000" value="1000" 
+                        <input type="number" step="0.01" id="inputRemainingWeight" required min="0" max="10000" value="1000" 
                             class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
                     </div>
                 </div>
@@ -394,7 +383,6 @@
             </div>
             <p id="weightModalSubtitle" class="text-xs text-gray-400 -mt-2"></p>
 
-            <!-- Sezione Sottrai Peso Stampa -->
             <div class="bg-[#0b0d11]/80 border border-bambu-border/80 rounded-xl p-3 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <label for="printWeightInput" class="text-xs font-semibold text-bambu-400 flex items-center gap-1.5">
@@ -404,7 +392,7 @@
                     <span id="currentWeightBadge" class="text-[11px] text-gray-400"></span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="number" id="printWeightInput" step="0.1" min="0" placeholder="es. 42.5" oninput="updatePrintWeightPreview()"
+                    <input type="number" id="printWeightInput" step="0.01" min="0" placeholder="es. 42.5" oninput="updatePrintWeightPreview()"
                         class="flex-1 bg-bambu-card border border-bambu-border rounded-xl px-3.5 py-2.5 text-base font-bold text-white text-center focus:outline-none focus:border-bambu-500">
                     <button type="button" onclick="applyPrintWeightSubtraction()" class="touch-btn px-3.5 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-xs font-semibold transition active:scale-95">
                         Sottrai
@@ -413,7 +401,6 @@
                 <p id="printWeightPreview" class="text-[11px] text-gray-400 text-center hidden"></p>
             </div>
 
-            <!-- Bottoni Rapidi Sottrazione -->
             <div class="grid grid-cols-4 gap-2">
                 <button onclick="adjustModalWeight(-10)" class="touch-btn py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold border border-gray-700 active:scale-95 transition">-10g</button>
                 <button onclick="adjustModalWeight(-50)" class="touch-btn py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold border border-gray-700 active:scale-95 transition">-50g</button>
@@ -421,11 +408,10 @@
                 <button onclick="adjustModalWeight(-250)" class="touch-btn py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold border border-gray-700 active:scale-95 transition">-250g</button>
             </div>
 
-            <!-- Input Esatto -->
             <div>
                 <label class="block text-xs text-gray-400 mb-1">Oppure inserisci il peso esatto sulla bilancia (g):</label>
                 <div class="flex items-center gap-2">
-                    <input type="number" id="quickWeightInput" min="0" max="10000" step="0.1" class="flex-1 bg-[#0b0d11] border border-bambu-border rounded-xl px-4 py-3 text-lg font-bold text-white text-center focus:outline-none focus:border-bambu-500">
+                    <input type="number" id="quickWeightInput" min="0" max="10000" step="0.01" class="flex-1 bg-[#0b0d11] border border-bambu-border rounded-xl px-4 py-3 text-lg font-bold text-white text-center focus:outline-none focus:border-bambu-500">
                     <span class="text-gray-400 font-medium">g</span>
                 </div>
             </div>
@@ -454,7 +440,7 @@
         </div>
     </div>
 
-    <!-- MODALE: Calcolatore Preventivi Stampa 3D -->
+    <!-- MODALE: Calcolatore Preventivi Stampa 3D + Database Preventivi Salvati -->
     <div id="quoteModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
         <div class="bg-bambu-card border border-bambu-border w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto animate-modal shadow-2xl">
             <div class="sticky top-0 bg-bambu-card border-b border-bambu-border px-5 py-4 flex items-center justify-between z-10">
@@ -464,7 +450,7 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-white leading-tight">Calcolatore Preventivi</h2>
-                        <p class="text-[11px] text-gray-400">Stima costi di stampa, energia, usura e margine</p>
+                        <p class="text-[11px] text-gray-400">Stima costi, consumi per materiale e salva in database</p>
                     </div>
                 </div>
                 <button onclick="closeQuoteModal()" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition">
@@ -508,11 +494,11 @@
                     </div>
                 </div>
 
-                <!-- Energia, Usura & Extra -->
+                <!-- Stampante + Materiale (Watt automatici) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Stampante Bambu Lab (Watt medi PLA)</label>
-                        <select id="qPrinterPreset" onchange="onQuotePrinterChange()"
+                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Stampante Bambu Lab (base PLA)</label>
+                        <select id="qPrinterPreset" onchange="onQuotePrinterOrMaterialChange()"
                             class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
                             <option value="80">Bambu Lab A1 mini (80 W)</option>
                             <option value="95" selected>Bambu Lab A1 (95 W)</option>
@@ -528,28 +514,36 @@
                             <option value="custom">Personalizzato</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-gray-400 mb-1.5">Consumo (W)</label>
-                            <input type="number" id="qWatts" step="5" min="0" value="95" oninput="onCustomWattsInput()"
-                                class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-gray-400 mb-1.5">Energia (€/kWh)</label>
-                            <input type="number" id="qEnergyRate" step="0.01" min="0" value="0.28" oninput="calculateQuote()"
-                                class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                        </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Materiale (adegua i Watt)</label>
+                        <select id="qMaterialProfile" onchange="onQuotePrinterOrMaterialChange()"
+                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
+                            <option value="1.0" selected>PLA / PLA Matte / Silk+ (×1.00)</option>
+                            <option value="1.15">PETG / PETG HF / Translucent (×1.15)</option>
+                            <option value="0.95">TPU (×0.95)</option>
+                            <option value="1.35">ABS / ASA / PA / PC (×1.35)</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Consumo (W)</label>
+                        <input type="number" id="qWatts" step="1" min="0" value="95" oninput="onCustomWattsInput()"
+                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Energia (€/kWh)</label>
+                        <input type="number" id="qEnergyRate" step="0.01" min="0" value="0.28" oninput="calculateQuote()"
+                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
+                    </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1.5">Usura (€/h)</label>
                         <input type="number" id="qDepreciation" step="0.05" min="0" value="0.20" oninput="calculateQuote()"
                             class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Extra / Finitura (€)</label>
+                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Extra (€)</label>
                         <input type="number" id="qExtraCost" step="0.5" min="0" value="0" oninput="calculateQuote()"
                             class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
                     </div>
@@ -608,14 +602,29 @@
                 </div>
 
                 <!-- Azioni Preventivo -->
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="closeQuoteModal()" class="flex-1 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium text-sm transition">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button type="button" onclick="saveCurrentQuote()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Salva Preventivo</span>
+                    </button>
+                    <button type="button" onclick="copyQuoteSummary()" class="py-3 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white font-medium text-sm transition shadow-lg shadow-bambu-500/20 flex items-center justify-center gap-2">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Copia Testo</span>
+                    </button>
+                    <button type="button" onclick="closeQuoteModal()" class="py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium text-sm transition">
                         Chiudi
                     </button>
-                    <button type="button" onclick="copyQuoteSummary()" class="flex-1 py-3 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white font-medium text-sm transition shadow-lg shadow-bambu-500/20 flex items-center justify-center gap-2">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>Copia Preventivo</span>
-                    </button>
+                </div>
+
+                <!-- Sezione Preventivi Salvati -->
+                <div class="border-t border-bambu-border pt-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="folder-open" class="w-4 h-4 text-blue-400"></i>
+                            <span>Preventivi salvati (<span id="savedQuotesCount">0</span>)</span>
+                        </h3>
+                    </div>
+                    <div id="savedQuotesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                 </div>
             </div>
         </div>
@@ -631,7 +640,6 @@
                 </button>
             </div>
 
-            <!-- Stato Loggato -->
             <div id="authLoggedInView" class="hidden space-y-4">
                 <div class="bg-[#0b0d11] border border-bambu-border rounded-xl p-3.5 text-center space-y-1">
                     <p class="text-xs text-gray-400">Sincronizzato come:</p>
@@ -642,7 +650,6 @@
                 </button>
             </div>
 
-            <!-- Form Login / Registrazione -->
             <div id="authFormView" class="space-y-4">
                 <button type="button" onclick="handleGoogleLogin()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 text-sm font-semibold flex items-center justify-center gap-2 transition active:scale-95">
                     <i data-lucide="chrome" class="w-4 h-4 text-blue-600"></i>
@@ -689,8 +696,65 @@
     <!-- Script Firebase & Logica Applicazione -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Lista completa materiali Bambu Lab (incluso PLA Silk+)
+        const BAMBU_MATERIALS = [
+            'PLA Basic',
+            'PLA Matte',
+            'PLA Silk+',
+            'PLA Silk',
+            'PLA Metal',
+            'PLA Sparkle',
+            'PLA Marble',
+            'PLA Glow',
+            'PLA Wood',
+            'PLA Galaxy',
+            'PLA Translucent',
+            'PLA Aero',
+            'PLA-CF',
+            'PLA+',
+            'PETG Basic',
+            'PETG HF',
+            'PETG Translucent',
+            'PETG-CF',
+            'ABS',
+            'ABS-GF',
+            'ASA',
+            'ASA-Aero',
+            'ASA-CF',
+            'TPU 95A HF',
+            'TPU 90A',
+            'TPU 85A',
+            'TPU for AMS',
+            'PC',
+            'PC FR',
+            'PAHT-CF',
+            'PA6-CF',
+            'PA6-GF',
+            'PET-CF',
+            'PPA-CF',
+            'PPS-CF',
+            'PVA',
+            'Support for PLA',
+            'Support for PLA/PETG',
+            'Support for ABS',
+            'Support for PA/PET',
+            'Altro'
+        ];
+
+        function populateMaterialSelects() {
+            const inputMat = document.getElementById('inputMaterial');
+            const filterMat = document.getElementById('filterMaterial');
+            if (inputMat) {
+                inputMat.innerHTML = BAMBU_MATERIALS.map(m => `<option value="${m}">${m}</option>`).join('');
+            }
+            if (filterMat) {
+                filterMat.innerHTML = '<option value="all">Tutti i materiali</option>' +
+                    BAMBU_MATERIALS.map(m => `<option value="${m}">${m}</option>`).join('');
+            }
+        }
 
         // Variabili Globali Ambiente
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'filament-tracker-default';
@@ -698,16 +762,18 @@
         let auth = null;
         let currentUser = null;
         let spools = [];
-        let viewMode = 'grid'; // 'grid' | 'table'
+        let savedQuotes = [];
+        // Vista tabella di default su PC (>= 768px)
+        let viewMode = window.innerWidth >= 768 ? 'table' : 'grid';
+        const expandedGroups = new Set();
         let activeWeightSpoolId = null;
         let activeDeleteSpoolId = null;
         let unsubscribeSnapshot = null;
+        let unsubscribeQuotes = null;
 
-        // Riferimento DOM
         const syncStatusDot = document.getElementById('syncStatusDot');
         const syncStatusText = document.getElementById('syncStatusText');
 
-        // Gestione stato sincronizzazione Cloud / Locale
         function setSyncStatus(state, text) {
             if (!syncStatusDot || !syncStatusText) return;
             syncStatusText.textContent = text;
@@ -724,6 +790,7 @@
             setSyncStatus('offline', label || 'Modalità locale');
             document.getElementById('loadingState')?.classList.add('hidden');
             loadLocalSpools();
+            loadLocalQuotes();
             renderInventory();
         }
 
@@ -739,9 +806,22 @@
         function saveLocalSpools() {
             try {
                 localStorage.setItem('filament_tracker_spools_' + appId, JSON.stringify(spools));
+            } catch (e) {}
+        }
+
+        function loadLocalQuotes() {
+            try {
+                const raw = localStorage.getItem('filament_tracker_quotes_' + appId);
+                savedQuotes = raw ? JSON.parse(raw) : [];
             } catch (e) {
-                console.warn('Errore salvataggio locale:', e);
+                savedQuotes = [];
             }
+        }
+
+        function saveLocalQuotes() {
+            try {
+                localStorage.setItem('filament_tracker_quotes_' + appId, JSON.stringify(savedQuotes));
+            } catch (e) {}
         }
 
         function computeAutoStatus(remaining, initial) {
@@ -754,11 +834,10 @@
         }
 
         function listenToSpools() {
-            if (unsubscribeSnapshot) {
-                unsubscribeSnapshot();
-                unsubscribeSnapshot = null;
-            }
+            if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+            if (unsubscribeQuotes) { unsubscribeQuotes(); unsubscribeQuotes = null; }
             if (!db || !currentUser) return;
+
             const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments');
             unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
                 spools = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -770,7 +849,51 @@
                 console.warn('Errore lettura Firestore, passaggio a locale:', err.message);
                 enableLocalFallback('Modalità locale (permessi cloud mancanti)');
             });
+
+            const quotesRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes');
+            unsubscribeQuotes = onSnapshot(quotesRef, (snapshot) => {
+                savedQuotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                saveLocalQuotes();
+                renderSavedQuotes();
+            }, () => {
+                loadLocalQuotes();
+                renderSavedQuotes();
+            });
         }
+
+        // Raggruppa bobine identiche (stessa marca + materiale + nome colore)
+        function groupSpools(list) {
+            const map = new Map();
+            for (const s of list) {
+                const key = `${(s.brand || '').trim().toLowerCase()}|${(s.material || '').trim().toLowerCase()}|${(s.colorName || '').trim().toLowerCase()}`;
+                if (!map.has(key)) map.set(key, { key, items: [] });
+                map.get(key).items.push(s);
+            }
+            const statusPriority = { 'In uso': 0, 'In esaurimento': 1, 'Nuova': 2, 'Esaurita': 3 };
+            const groups = [];
+            for (const g of map.values()) {
+                g.items.sort((a, b) => {
+                    const pa = statusPriority[a.status] ?? 4;
+                    const pb = statusPriority[b.status] ?? 4;
+                    if (pa !== pb) return pa - pb;
+                    return (Number(a.remainingWeight) || 0) - (Number(b.remainingWeight) || 0);
+                });
+                groups.push({
+                    key: g.key,
+                    primary: g.items[0],
+                    items: g.items,
+                    count: g.items.length
+                });
+            }
+            return groups;
+        }
+
+        window.toggleGroupExpand = function(key) {
+            if (expandedGroups.has(key)) expandedGroups.delete(key);
+            else expandedGroups.add(key);
+            renderInventory();
+        };
 
         window.renderInventory = function() {
             const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
@@ -804,7 +927,7 @@
                 document.getElementById('statTotalWeight').textContent = (totalGrams / 1000).toFixed(2).replace('.', ',');
                 document.getElementById('statTotalWeightUnit').textContent = 'kg';
             } else {
-                document.getElementById('statTotalWeight').textContent = Math.round(totalGrams);
+                document.getElementById('statTotalWeight').textContent = Math.round(totalGrams * 100) / 100;
                 document.getElementById('statTotalWeightUnit').textContent = 'g';
             }
             document.getElementById('statLowSpools').textContent = lowSpools;
@@ -824,22 +947,39 @@
             }
             emptyState?.classList.add('hidden');
 
+            const groups = groupSpools(filtered);
             const showTable = viewMode === 'table' && window.innerWidth >= 768;
+
+            // Aggiorna stile bottoni toggle vista
+            const gridBtn = document.getElementById('viewGridBtn');
+            const tableBtn = document.getElementById('viewTableBtn');
+            if (gridBtn && tableBtn) {
+                gridBtn.className = viewMode === 'grid' ? 'p-1.5 rounded-md bg-gray-700/60 text-white transition' : 'p-1.5 rounded-md text-gray-400 hover:text-white transition';
+                tableBtn.className = viewMode === 'table' ? 'p-1.5 rounded-md bg-gray-700/60 text-white transition' : 'p-1.5 rounded-md text-gray-400 hover:text-white transition';
+            }
+
             if (showTable) {
                 gridEl.classList.add('hidden');
                 tableContainer.classList.remove('hidden');
-                tableBody.innerHTML = filtered.map(s => {
+                tableBody.innerHTML = groups.map(g => {
+                    const s = g.primary;
                     const init = Number(s.initialWeight) || 1000;
                     const rem = Number(s.remainingWeight) || 0;
                     const pct = Math.max(0, Math.min(100, Math.round((rem / init) * 100)));
                     const barColor = rem < 200 ? 'bg-amber-500' : 'bg-bambu-500';
-                    return `
+                    const isExpanded = expandedGroups.has(g.key);
+                    const safeKey = g.key.replace(/'/g, "\\'");
+
+                    let rows = `
                         <tr class="hover:bg-white/[0.02] transition">
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-3">
                                     <span class="w-6 h-6 rounded-full border border-white/15 shrink-0" style="background:${escapeHtml(s.colorHex || '#00ae42')}"></span>
                                     <div>
-                                        <p class="font-semibold text-white">${escapeHtml(s.brand)} - ${escapeHtml(s.colorName)}</p>
+                                        <div class="flex items-center gap-2">
+                                            <p class="font-semibold text-white">${escapeHtml(s.brand)} - ${escapeHtml(s.colorName)}</p>
+                                            ${g.count > 1 ? `<button type="button" onclick="toggleGroupExpand('${safeKey}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 transition">x${g.count} <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i></button>` : ''}
+                                        </div>
                                         ${s.notes ? `<p class="text-[11px] text-gray-400 truncate max-w-xs">${escapeHtml(s.notes)}</p>` : ''}
                                     </div>
                                 </div>
@@ -854,20 +994,51 @@
                             </td>
                             <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
                                 <button onclick="openWeightModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-bambu-500/15 text-bambu-400 hover:bg-bambu-500/25 text-xs font-medium">Pesa</button>
-                                <button onclick="openSpoolModal('${s.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                                <button onclick="openDeleteModal('${s.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <button onclick="openSpoolModal('${s.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800" title="Modifica"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button onclick="openDeleteModal('${s.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Elimina"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </td>
                         </tr>
                     `;
+
+                    if (g.count > 1 && isExpanded) {
+                        rows += g.items.slice(1).map((sub, idx) => {
+                            const sInit = Number(sub.initialWeight) || 1000;
+                            const sRem = Number(sub.remainingWeight) || 0;
+                            const sPct = Math.max(0, Math.min(100, Math.round((sRem / sInit) * 100)));
+                            const sBar = sRem < 200 ? 'bg-amber-500' : 'bg-bambu-500';
+                            return `
+                                <tr class="bg-white/[0.02] text-xs">
+                                    <td class="py-2.5 pl-12 pr-4 text-gray-400">↳ Bobina #${idx + 2} ${sub.notes ? `• ${escapeHtml(sub.notes)}` : ''}</td>
+                                    <td class="py-2.5 px-4 text-gray-500">${escapeHtml(sub.material)}</td>
+                                    <td class="py-2.5 px-4">${getStatusBadgeHtml(sub.status)}</td>
+                                    <td class="py-2.5 px-4 font-semibold text-gray-200">${Math.round(sRem * 100) / 100}g <span class="font-normal text-gray-500">/ ${sInit}g</span></td>
+                                    <td class="py-2.5 px-4">
+                                        <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                                            <div class="${sBar} h-1.5 rounded-full" style="width:${sPct}%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+                                        <button onclick="openWeightModal('${sub.id}')" class="px-2 py-1 rounded-md bg-bambu-500/15 text-bambu-400 hover:bg-bambu-500/25 font-medium">Pesa</button>
+                                        <button onclick="openSpoolModal('${sub.id}')" class="p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                        <button onclick="openDeleteModal('${sub.id}')" class="p-1 rounded-md text-gray-400 hover:text-red-400 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                    return rows;
                 }).join('');
             } else {
                 tableContainer.classList.add('hidden');
                 gridEl.classList.remove('hidden');
-                gridEl.innerHTML = filtered.map(s => {
+                gridEl.innerHTML = groups.map(g => {
+                    const s = g.primary;
                     const init = Number(s.initialWeight) || 1000;
                     const rem = Number(s.remainingWeight) || 0;
                     const pct = Math.max(0, Math.min(100, Math.round((rem / init) * 100)));
                     const barColor = rem < 200 ? 'bg-amber-500' : 'bg-bambu-500';
+                    const isExpanded = expandedGroups.has(g.key);
+                    const safeKey = g.key.replace(/'/g, "\\'");
                     return `
                         <article class="bg-bambu-card border border-bambu-border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-gray-700 transition">
                             <div class="flex items-start justify-between gap-2">
@@ -875,7 +1046,10 @@
                                     <span class="w-9 h-9 rounded-xl border border-white/15 shrink-0 shadow-inner" style="background:${escapeHtml(s.colorHex || '#00ae42')}"></span>
                                     <div class="min-w-0">
                                         <p class="text-xs text-gray-400 truncate">${escapeHtml(s.brand)} • ${escapeHtml(s.material)}</p>
-                                        <h3 class="text-base font-bold text-white truncate">${escapeHtml(s.colorName)}</h3>
+                                        <div class="flex items-center gap-2">
+                                            <h3 class="text-base font-bold text-white truncate">${escapeHtml(s.colorName)}</h3>
+                                            ${g.count > 1 ? `<button type="button" onclick="toggleGroupExpand('${safeKey}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">x${g.count}</button>` : ''}
+                                        </div>
                                     </div>
                                 </div>
                                 ${getStatusBadgeHtml(s.status)}
@@ -897,6 +1071,23 @@
                                 <button onclick="openSpoolModal('${s.id}')" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700/80" title="Modifica"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                                 <button onclick="openDeleteModal('${s.id}')" class="p-2 rounded-xl bg-gray-800 hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-gray-700/80" title="Elimina"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </div>
+                            ${g.count > 1 && isExpanded ? `
+                                <div class="border-t border-bambu-border pt-2.5 space-y-2">
+                                    ${g.items.slice(1).map((sub, idx) => `
+                                        <div class="flex items-center justify-between text-xs bg-[#0b0d11] rounded-xl px-3 py-2">
+                                            <div>
+                                                <p class="font-semibold text-gray-200">Bobina #${idx + 2} • ${Math.round((Number(sub.remainingWeight) || 0) * 100) / 100}g</p>
+                                                <p class="text-[11px] text-gray-500">${escapeHtml(sub.status || 'Nuova')}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="openWeightModal('${sub.id}')" class="px-2 py-1 rounded-lg bg-bambu-500/15 text-bambu-400 font-medium">Pesa</button>
+                                                <button onclick="openSpoolModal('${sub.id}')" class="p-1 text-gray-400 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                                <button onclick="openDeleteModal('${sub.id}')" class="p-1 text-gray-400 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
                         </article>
                     `;
                 }).join('');
@@ -904,20 +1095,17 @@
             lucide.createIcons();
         };
 
-        // Aggiorna etichetta esadecimale accanto al selettore colore
         document.getElementById('inputColorHex').addEventListener('input', (e) => {
             document.getElementById('hexPreview').textContent = e.target.value.toUpperCase();
         });
 
-        // Inizializza Firebase
         async function initFirebase() {
-            // Mostra subito i dati locali così l'app è utilizzabile immediatamente
             loadLocalSpools();
+            loadLocalQuotes();
             renderInventory();
             document.getElementById('loadingState')?.classList.add('hidden');
 
             try {
-                // Configurazione Firebase personale inserita automaticamente
                 const defaultFirebaseConfig = {
                     apiKey: "AIzaSyBPbqZznwJjBiS3tyNdHGG5rswXfgk7CyI",
                     authDomain: "dtest-b7c45.firebaseapp.com",
@@ -936,7 +1124,6 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Ascolta i cambi di account (Google, Email o Anonimo)
                 onAuthStateChanged(auth, (user) => {
                     currentUser = user;
                     updateAuthUI(user);
@@ -947,17 +1134,16 @@
                     } else {
                         setSyncStatus('offline', 'Modalità locale (accedi al Cloud)');
                         loadLocalSpools();
+                        loadLocalQuotes();
                         renderInventory();
                     }
                 });
 
-                // Se c'è un token personalizzato di ambiente, usalo; altrimenti lascia l'utente libero di accedere o usare in locale
                 if (!auth.currentUser && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
                 } else if (!auth.currentUser) {
                     setSyncStatus('offline', 'Modalità locale (accedi al Cloud)');
                 }
-
             } catch (error) {
                 console.warn("Cloud non disponibile, avvio in modalità locale:", error.message);
                 enableLocalFallback('Modalità locale (dati salvati sul dispositivo)');
@@ -1006,17 +1192,11 @@
                 closeAuthModal();
                 showToast('Accesso con Google effettuato!');
             } catch (err) {
-                console.error('Errore Google login:', err);
                 const code = err?.code || '';
-                if (code === 'auth/popup-blocked') {
-                    errBox.textContent = 'Il browser ha bloccato la finestra di Google. Consenti i popup o accedi con Email e Password.';
-                } else if (code === 'auth/unauthorized-domain') {
-                    errBox.textContent = 'Dominio non autorizzato su Firebase. Aggiungi questo dominio in Authentication → Settings → Authorized domains.';
-                } else if (code === 'auth/operation-not-allowed') {
-                    errBox.textContent = 'Accesso con Google non attivato su Firebase (Authentication → Sign-in method).';
-                } else {
-                    errBox.textContent = err.message || 'Errore durante l\'accesso con Google.';
-                }
+                if (code === 'auth/popup-blocked') errBox.textContent = 'Il browser ha bloccato il popup di Google. Usa Email/Password.';
+                else if (code === 'auth/unauthorized-domain') errBox.textContent = 'Dominio non autorizzato su Firebase (Authentication → Settings → Authorized domains).';
+                else if (code === 'auth/operation-not-allowed') errBox.textContent = 'Accesso Google non attivato su Firebase.';
+                else errBox.textContent = err.message || 'Errore accesso Google.';
                 errBox.classList.remove('hidden');
             }
         };
@@ -1028,11 +1208,10 @@
             const email = document.getElementById('authEmailInput').value.trim();
             const password = document.getElementById('authPasswordInput').value;
             if (!auth) {
-                errBox.textContent = 'Connessione Cloud non pronta. Ricarica la pagina e riprova.';
+                errBox.textContent = 'Connessione Cloud non pronta.';
                 errBox.classList.remove('hidden');
                 return;
             }
-
             try {
                 if (window._authMode === 'register') {
                     await createUserWithEmailAndPassword(auth, email, password);
@@ -1043,40 +1222,10 @@
                 }
                 closeAuthModal();
             } catch (err) {
-                console.error('Errore Email auth:', err);
                 const code = err?.code || '';
-                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-                    errBox.textContent = 'Email o password non corretti.';
-                } else if (code === 'auth/email-already-in-use') {
-                    errBox.textContent = 'Questa email è già registrata. Usa il tasto Accedi.';
-                } else if (code === 'auth/operation-not-allowed') {
-                    errBox.textContent = 'Accesso Email/Password non attivato su Firebase (Authentication → Sign-in method).';
-                } else {
-                    errBox.textContent = err.message || 'Credenziali non valide o errore di rete.';
-                }
-                errBox.classList.remove('hidden');
-            }
-        };
-
-        window.handleEmailAuth = async function(e) {
-            e.preventDefault();
-            const errBox = document.getElementById('authErrorMsg');
-            errBox.classList.add('hidden');
-            const email = document.getElementById('authEmailInput').value.trim();
-            const password = document.getElementById('authPasswordInput').value;
-            if (!auth) return;
-
-            try {
-                if (window._authMode === 'register') {
-                    await createUserWithEmailAndPassword(auth, email, password);
-                    showToast('Account creato e connesso al cloud!');
-                } else {
-                    await signInWithEmailAndPassword(auth, email, password);
-                    showToast('Accesso effettuato!');
-                }
-                closeAuthModal();
-            } catch (err) {
-                errBox.textContent = err.message || 'Credenziali non valide o errore rete';
+                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') errBox.textContent = 'Email o password non corretti.';
+                else if (code === 'auth/email-already-in-use') errBox.textContent = 'Questa email è già registrata. Usa Accedi.';
+                else errBox.textContent = err.message || 'Credenziali non valide.';
                 errBox.classList.remove('hidden');
             }
         };
@@ -1099,7 +1248,6 @@
             return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${cls} shrink-0">${escapeHtml(status || 'In uso')}</span>`;
         }
 
-        // Gestione Modal Bobina (Aggiungi / Modifica)
         window.openSpoolModal = function(id = null) {
             const modal = document.getElementById('spoolModal');
             const title = document.getElementById('modalTitle');
@@ -1112,7 +1260,7 @@
                 title.textContent = 'Modifica Bobina';
                 document.getElementById('spoolId').value = spool.id;
                 document.getElementById('inputBrand').value = spool.brand || '';
-                document.getElementById('inputMaterial').value = spool.material || 'PLA';
+                document.getElementById('inputMaterial').value = spool.material || 'PLA Basic';
                 document.getElementById('inputColorName').value = spool.colorName || '';
                 document.getElementById('inputColorHex').value = spool.colorHex || '#00ae42';
                 document.getElementById('hexPreview').textContent = (spool.colorHex || '#00AE42').toUpperCase();
@@ -1126,7 +1274,6 @@
                 document.getElementById('inputColorHex').value = '#00ae42';
                 document.getElementById('hexPreview').textContent = '#00AE42';
             }
-
             modal.classList.remove('hidden');
         };
 
@@ -1134,7 +1281,6 @@
             document.getElementById('spoolModal').classList.add('hidden');
         };
 
-        // Salvataggio Bobina su Cloud
         window.handleSaveSpool = async function(e) {
             e.preventDefault();
             const id = document.getElementById('spoolId').value;
@@ -1143,8 +1289,8 @@
                 material: document.getElementById('inputMaterial').value,
                 colorName: document.getElementById('inputColorName').value.trim(),
                 colorHex: document.getElementById('inputColorHex').value,
-                initialWeight: Number(document.getElementById('inputInitialWeight').value) || 1000,
-                remainingWeight: Number(document.getElementById('inputRemainingWeight').value) || 0,
+                initialWeight: Math.round((Number(document.getElementById('inputInitialWeight').value) || 1000) * 100) / 100,
+                remainingWeight: Math.round((Number(document.getElementById('inputRemainingWeight').value) || 0) * 100) / 100,
                 price: document.getElementById('inputPrice').value ? Number(document.getElementById('inputPrice').value) : 0,
                 status: document.getElementById('inputStatus').value,
                 notes: document.getElementById('inputNotes').value.trim(),
@@ -1154,16 +1300,13 @@
             try {
                 if (db && currentUser) {
                     if (id) {
-                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', id);
-                        await updateDoc(docRef, data);
+                        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', id), data);
                         showToast('Bobina aggiornata nel cloud');
                     } else {
-                        const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments');
-                        await addDoc(colRef, data);
+                        await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments'), data);
                         showToast('Nuova bobina salvata nel cloud');
                     }
                 } else {
-                    // Fallback locale se offline
                     if (id) {
                         const idx = spools.findIndex(s => s.id === id);
                         if (idx > -1) spools[idx] = { id, ...data };
@@ -1181,15 +1324,13 @@
             }
         };
 
-        // Modifica Rapida Peso (-10g, -50g direttamente dalla card)
         window.quickAdjustWeight = async function(id, delta) {
             const spool = spools.find(s => s.id === id);
             if (!spool) return;
-            const newWeight = Math.max(0, (Number(spool.remainingWeight) || 0) + delta);
+            const newWeight = Math.max(0, Math.round(((Number(spool.remainingWeight) || 0) + delta) * 100) / 100);
             await saveNewWeight(spool, newWeight);
         };
 
-        // Modal Aggiorna Peso Esatto
         window.openWeightModal = function(id) {
             const spool = spools.find(s => s.id === id);
             if (!spool) return;
@@ -1209,7 +1350,6 @@
             activeWeightSpoolId = null;
         };
 
-        // Anteprima live sottrazione peso stampa
         window.updatePrintWeightPreview = function() {
             const used = Number(document.getElementById('printWeightInput').value);
             const current = Number(document.getElementById('quickWeightInput').value) || 0;
@@ -1223,16 +1363,12 @@
             }
         };
 
-        // Sottrae il peso della stampa e salva direttamente nel cloud
         window.applyPrintWeightSubtraction = async function() {
             if (!activeWeightSpoolId) return;
             const spool = spools.find(s => s.id === activeWeightSpoolId);
             if (!spool) return;
             const used = Number(document.getElementById('printWeightInput').value);
-            if (isNaN(used) || used <= 0) {
-                showToast('Inserisci un peso stampa valido', true);
-                return;
-            }
+            if (isNaN(used) || used <= 0) { showToast('Inserisci un peso stampa valido', true); return; }
             const current = Number(spool.remainingWeight) || 0;
             const newWeight = Math.max(0, Math.round((current - used) * 100) / 100);
             await saveNewWeight(spool, newWeight);
@@ -1241,8 +1377,7 @@
 
         window.adjustModalWeight = function(delta) {
             const input = document.getElementById('quickWeightInput');
-            const val = Math.max(0, Math.round(((Number(input.value) || 0) + delta) * 100) / 100);
-            input.value = val;
+            input.value = Math.max(0, Math.round(((Number(input.value) || 0) + delta) * 100) / 100);
             updatePrintWeightPreview();
         };
 
@@ -1250,15 +1385,10 @@
             if (!activeWeightSpoolId) return;
             const spool = spools.find(s => s.id === activeWeightSpoolId);
             if (!spool) return;
-            // Se l'utente ha scritto il peso della stampa e preme subito "Aggiorna", lo sottrae in automatico
             const printUsed = Number(document.getElementById('printWeightInput').value);
-            let newWeight;
-            if (!isNaN(printUsed) && printUsed > 0) {
-                const current = Number(spool.remainingWeight) || 0;
-                newWeight = Math.max(0, Math.round((current - printUsed) * 100) / 100);
-            } else {
-                newWeight = Math.max(0, Math.round((Number(document.getElementById('quickWeightInput').value) || 0) * 100) / 100);
-            }
+            const newWeight = (!isNaN(printUsed) && printUsed > 0)
+                ? Math.max(0, Math.round(((Number(spool.remainingWeight) || 0) - printUsed) * 100) / 100)
+                : Math.max(0, Math.round((Number(document.getElementById('quickWeightInput').value) || 0) * 100) / 100);
             await saveNewWeight(spool, newWeight);
             closeWeightModal();
         };
@@ -1267,8 +1397,7 @@
             const newStatus = computeAutoStatus(newWeight, spool.initialWeight || 1000);
             try {
                 if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', spool.id);
-                    await updateDoc(docRef, {
+                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', spool.id), {
                         remainingWeight: newWeight,
                         status: newStatus,
                         updatedAt: Date.now()
@@ -1286,7 +1415,6 @@
             }
         }
 
-        // Eliminazione Bobina
         window.openDeleteModal = function(id) {
             const spool = spools.find(s => s.id === id);
             if (!spool) return;
@@ -1304,8 +1432,7 @@
             if (!activeDeleteSpoolId) return;
             try {
                 if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', activeDeleteSpoolId);
-                    await deleteDoc(docRef);
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', activeDeleteSpoolId));
                 } else {
                     spools = spools.filter(s => s.id !== activeDeleteSpoolId);
                     saveLocalSpools();
@@ -1319,53 +1446,16 @@
             }
         };
 
-        // Importa Dati di Esempio
         window.importSampleData = async function() {
             const samples = [
-                {
-                    brand: 'Bambu Lab',
-                    material: 'PLA Matte',
-                    colorName: 'Nero Carbone',
-                    colorHex: '#202226',
-                    initialWeight: 1000,
-                    remainingWeight: 740,
-                    price: 22.99,
-                    status: 'In uso',
-                    notes: 'Profilo Bambu PLA Matte, piatto 55°C',
-                    updatedAt: Date.now()
-                },
-                {
-                    brand: 'Bambu Lab',
-                    material: 'PLA',
-                    colorName: 'Verde Bambu',
-                    colorHex: '#00ae42',
-                    initialWeight: 1000,
-                    remainingWeight: 165,
-                    price: 19.99,
-                    status: 'In esaurimento',
-                    notes: 'Quasi finita, ottima per piccoli supporti',
-                    updatedAt: Date.now() - 1000
-                },
-                {
-                    brand: 'eSun',
-                    material: 'PETG',
-                    colorName: 'Bianco Ghiaccio',
-                    colorHex: '#e5e7eb',
-                    initialWeight: 1000,
-                    remainingWeight: 1000,
-                    price: 17.50,
-                    status: 'Nuova',
-                    notes: 'Ancora sigillata sottovuoto',
-                    updatedAt: Date.now() - 2000
-                }
+                { brand: 'Bambu Lab', material: 'PLA Matte', colorName: 'Nero Carbone', colorHex: '#202226', initialWeight: 1000, remainingWeight: 740, price: 22.99, status: 'In uso', notes: 'Profilo Bambu PLA Matte, piatto 55°C', updatedAt: Date.now() },
+                { brand: 'Bambu Lab', material: 'PLA Silk+', colorName: 'Verde Bambu', colorHex: '#00ae42', initialWeight: 1000, remainingWeight: 165, price: 24.99, status: 'In esaurimento', notes: 'Quasi finita', updatedAt: Date.now() - 1000 },
+                { brand: 'Bambu Lab', material: 'PLA Silk+', colorName: 'Verde Bambu', colorHex: '#00ae42', initialWeight: 1000, remainingWeight: 1000, price: 24.99, status: 'Nuova', notes: 'Scorta nuova', updatedAt: Date.now() - 2000 }
             ];
-
             try {
                 if (db && currentUser) {
                     const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments');
-                    for (const item of samples) {
-                        await addDoc(colRef, item);
-                    }
+                    for (const item of samples) await addDoc(colRef, item);
                     showToast('Dati di esempio caricati nel cloud!');
                 } else {
                     samples.forEach((s, i) => spools.push({ id: 'sample-' + i, ...s }));
@@ -1374,27 +1464,15 @@
                     showToast('Dati di esempio caricati!');
                 }
             } catch (err) {
-                console.error(err);
                 showToast('Errore caricamento esempi', true);
             }
         };
 
-        // Switch Vista Griglia / Tabella (Desktop)
         window.setViewMode = function(mode) {
             viewMode = mode;
-            const gridBtn = document.getElementById('viewGridBtn');
-            const tableBtn = document.getElementById('viewTableBtn');
-            if (mode === 'grid') {
-                gridBtn.className = 'p-1.5 rounded-md bg-gray-700/60 text-white transition';
-                tableBtn.className = 'p-1.5 rounded-md text-gray-400 hover:text-white transition';
-            } else {
-                tableBtn.className = 'p-1.5 rounded-md bg-gray-700/60 text-white transition';
-                gridBtn.className = 'p-1.5 rounded-md text-gray-400 hover:text-white transition';
-            }
             renderInventory();
         };
 
-        // Toast notifiche
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
@@ -1403,9 +1481,7 @@
             icon.setAttribute('class', isError ? 'w-4 h-4 text-red-400' : 'w-4 h-4 text-bambu-400');
             lucide.createIcons();
             toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-            }, 2600);
+            setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4'), 2600);
         }
 
         function escapeHtml(text) {
@@ -1414,7 +1490,7 @@
             return div.innerHTML;
         }
 
-        // --- CALCOLATORE PREVENTIVI ---
+        // --- CALCOLATORE PREVENTIVI + DATABASE ---
         window.openQuoteModal = function() {
             const select = document.getElementById('qSpoolSelect');
             select.innerHTML = '<option value="">-- Inserisci prezzo manuale --</option>' +
@@ -1424,6 +1500,7 @@
                 }).join('');
             document.getElementById('quoteModal').classList.remove('hidden');
             calculateQuote();
+            renderSavedQuotes();
             lucide.createIcons();
         };
 
@@ -1435,17 +1512,25 @@
             const id = document.getElementById('qSpoolSelect').value;
             if (!id) return;
             const spool = spools.find(s => s.id === id);
-            if (spool && spool.price && spool.initialWeight) {
-                const pricePerKg = (Number(spool.price) / Number(spool.initialWeight)) * 1000;
-                document.getElementById('qFilamentPrice').value = pricePerKg.toFixed(2);
+            if (!spool) return;
+            if (spool.price && spool.initialWeight) {
+                document.getElementById('qFilamentPrice').value = ((Number(spool.price) / Number(spool.initialWeight)) * 1000).toFixed(2);
             }
-            calculateQuote();
+            // Adegua automaticamente il profilo energetico in base al materiale della bobina scelta
+            const mat = (spool.material || '').toUpperCase();
+            const profileSelect = document.getElementById('qMaterialProfile');
+            if (mat.includes('ABS') || mat.includes('ASA') || mat.includes('PA') || mat.includes('PC') || mat.includes('PPS')) profileSelect.value = '1.35';
+            else if (mat.includes('PETG')) profileSelect.value = '1.15';
+            else if (mat.includes('TPU')) profileSelect.value = '0.95';
+            else profileSelect.value = '1.0';
+            onQuotePrinterOrMaterialChange();
         };
 
-        window.onQuotePrinterChange = function() {
+        window.onQuotePrinterOrMaterialChange = function() {
             const val = document.getElementById('qPrinterPreset').value;
+            const mult = Number(document.getElementById('qMaterialProfile').value) || 1.0;
             if (val !== 'custom') {
-                document.getElementById('qWatts').value = val;
+                document.getElementById('qWatts').value = Math.round(Number(val) * mult);
             }
             calculateQuote();
         };
@@ -1491,6 +1576,106 @@
             document.getElementById('qOutVatNote').textContent = includeVat ? 'IVA 22% inclusa' : 'IVA esclusa';
         };
 
+        window.saveCurrentQuote = async function() {
+            const quote = {
+                projectName: document.getElementById('qProjectName').value.trim() || 'Stampa 3D senza nome',
+                spoolId: document.getElementById('qSpoolSelect').value || '',
+                filamentPrice: Number(document.getElementById('qFilamentPrice').value) || 0,
+                weight: Number(document.getElementById('qWeight').value) || 0,
+                hours: Number(document.getElementById('qHours').value) || 0,
+                printerPreset: document.getElementById('qPrinterPreset').value,
+                materialProfile: document.getElementById('qMaterialProfile').value,
+                watts: Number(document.getElementById('qWatts').value) || 0,
+                energyRate: Number(document.getElementById('qEnergyRate').value) || 0,
+                depreciation: Number(document.getElementById('qDepreciation').value) || 0,
+                extraCost: Number(document.getElementById('qExtraCost').value) || 0,
+                failureRisk: Number(document.getElementById('qFailureRisk').value) || 0,
+                markup: Number(document.getElementById('qMarkup').value) || 0,
+                includeVat: document.getElementById('qIncludeVat').checked,
+                finalPriceText: document.getElementById('qOutFinalPrice').textContent,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes'), quote);
+                    showToast('Preventivo salvato nel cloud!');
+                } else {
+                    savedQuotes.unshift({ id: 'q-' + Date.now(), ...quote });
+                    saveLocalQuotes();
+                    renderSavedQuotes();
+                    showToast('Preventivo salvato localmente!');
+                }
+            } catch (err) {
+                savedQuotes.unshift({ id: 'q-' + Date.now(), ...quote });
+                saveLocalQuotes();
+                renderSavedQuotes();
+                showToast('Preventivo salvato localmente');
+            }
+        };
+
+        window.loadSavedQuote = function(id) {
+            const q = savedQuotes.find(item => item.id === id);
+            if (!q) return;
+            document.getElementById('qProjectName').value = q.projectName || '';
+            document.getElementById('qSpoolSelect').value = q.spoolId || '';
+            document.getElementById('qFilamentPrice').value = q.filamentPrice ?? 22;
+            document.getElementById('qWeight').value = q.weight ?? 50;
+            document.getElementById('qHours').value = q.hours ?? 2.5;
+            document.getElementById('qPrinterPreset').value = q.printerPreset || '95';
+            document.getElementById('qMaterialProfile').value = q.materialProfile || '1.0';
+            document.getElementById('qWatts').value = q.watts ?? 95;
+            document.getElementById('qEnergyRate').value = q.energyRate ?? 0.28;
+            document.getElementById('qDepreciation').value = q.depreciation ?? 0.20;
+            document.getElementById('qExtraCost').value = q.extraCost ?? 0;
+            document.getElementById('qFailureRisk').value = q.failureRisk ?? 10;
+            document.getElementById('qMarkup').value = q.markup ?? 100;
+            document.getElementById('qIncludeVat').checked = !!q.includeVat;
+            calculateQuote();
+            showToast('Preventivo caricato!');
+        };
+
+        window.deleteSavedQuote = async function(id) {
+            try {
+                if (db && currentUser && !id.startsWith('q-')) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes', id));
+                } else {
+                    savedQuotes = savedQuotes.filter(q => q.id !== id);
+                    saveLocalQuotes();
+                    renderSavedQuotes();
+                }
+                showToast('Preventivo eliminato');
+            } catch (err) {
+                savedQuotes = savedQuotes.filter(q => q.id !== id);
+                saveLocalQuotes();
+                renderSavedQuotes();
+            }
+        };
+
+        function renderSavedQuotes() {
+            const countEl = document.getElementById('savedQuotesCount');
+            const listEl = document.getElementById('savedQuotesList');
+            if (!countEl || !listEl) return;
+            countEl.textContent = savedQuotes.length;
+            if (savedQuotes.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-gray-500 italic">Nessun preventivo salvato. Usa "Salva Preventivo" per creare lo storico.</p>';
+                return;
+            }
+            listEl.innerHTML = savedQuotes.map(q => `
+                <div class="flex items-center justify-between gap-2 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-white truncate">${escapeHtml(q.projectName)}</p>
+                        <p class="text-[11px] text-gray-400">${q.weight}g • ${q.hours}h • <span class="text-bambu-400 font-semibold">${escapeHtml(q.finalPriceText || '')}</span></p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="loadSavedQuote('${q.id}')" class="px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium">Apri</button>
+                        <button type="button" onclick="deleteSavedQuote('${q.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Elimina"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
         window.copyQuoteSummary = function() {
             const project = document.getElementById('qProjectName').value.trim() || 'Stampa 3D personalizzata';
             const weightG = Number(document.getElementById('qWeight').value) || 0;
@@ -1523,13 +1708,12 @@
             document.body.removeChild(ta);
         };
 
-        // Adatta la vista quando si ridimensiona la finestra
         window.addEventListener('resize', () => {
             if (spools.length > 0) renderInventory();
         });
 
-        // Avvio iniziale
         window.onload = () => {
+            populateMaterialSelects();
             lucide.createIcons();
             initFirebase();
         };
