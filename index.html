@@ -459,39 +459,26 @@
             </div>
 
             <div class="p-5 space-y-5">
-                <!-- Nome Progetto & Selezione Bobina -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Nome stampa / cliente</label>
-                        <input type="text" id="qProjectName" placeholder="es. Supporto cuffie - Marco" oninput="calculateQuote()"
-                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Bobina dal tuo inventario</label>
-                        <select id="qSpoolSelect" onchange="onQuoteSpoolChange()"
-                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                            <option value="">-- Inserisci prezzo manuale --</option>
-                        </select>
-                    </div>
+                <!-- Nome Progetto -->
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1.5">Nome stampa / cliente</label>
+                    <input type="text" id="qProjectName" placeholder="es. Supporto cuffie - Marco" oninput="calculateQuote()"
+                        class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
                 </div>
 
-                <!-- Materiale & Peso -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Costo bobina (€/kg)</label>
-                        <input type="number" id="qFilamentPrice" step="0.1" min="0" value="22" oninput="calculateQuote()"
-                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
+                <!-- Piatti di Stampa (Multi-Piatto e Multi-Filamento) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-3.5 h-3.5 text-bambu-400"></i>
+                            <span>Piatti di stampa</span>
+                        </label>
+                        <button type="button" onclick="addQuotePlate()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bambu-500/15 hover:bg-bambu-500/25 text-bambu-400 border border-bambu-500/30 text-xs font-semibold transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Aggiungi piatto</span>
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Peso stampa (g)</label>
-                        <input type="number" id="qWeight" step="0.1" min="0" value="50" oninput="calculateQuote()"
-                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-xs font-medium text-gray-400 mb-1.5">Tempo stampa (ore)</label>
-                        <input type="number" id="qHours" step="0.1" min="0" value="2.5" oninput="calculateQuote()"
-                            class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-500">
-                    </div>
+                    <div id="quotePlatesContainer" class="space-y-3"></div>
                 </div>
 
                 <!-- Stampante + Materiale (Watt automatici) -->
@@ -786,6 +773,7 @@
         let activeDeleteSpoolId = null;
         let unsubscribeSnapshot = null;
         let unsubscribeQuotes = null;
+        let quotePlates = [];
 
         const syncStatusDot = document.getElementById('syncStatusDot');
         const syncStatusText = document.getElementById('syncStatusText');
@@ -1507,14 +1495,175 @@
         }
 
         // --- CALCOLATORE PREVENTIVI + DATABASE ---
-        window.openQuoteModal = function() {
-            const select = document.getElementById('qSpoolSelect');
-            select.innerHTML = '<option value="">-- Inserisci prezzo manuale --</option>' +
+        function createDefaultPlate(index = 1) {
+            return {
+                id: 'plate-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                name: `Piatto ${index}`,
+                hours: index === 1 ? 2.5 : 1,
+                filaments: [
+                    {
+                        id: 'fil-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        spoolId: '',
+                        pricePerKg: 22,
+                        weight: index === 1 ? 50 : 25
+                    }
+                ]
+            };
+        }
+
+        function buildSpoolOptionsHtml(selectedId) {
+            return '<option value="">-- Prezzo manuale (€/kg) --</option>' +
                 spools.map(s => {
                     const priceInfo = s.price ? ` (${Number(s.price).toFixed(2)}€)` : '';
-                    return `<option value="${s.id}">${escapeHtml(s.brand)} ${escapeHtml(s.material)} - ${escapeHtml(s.colorName)}${priceInfo}</option>`;
+                    const sel = s.id === selectedId ? ' selected' : '';
+                    return `<option value="${s.id}"${sel}>${escapeHtml(s.brand)} ${escapeHtml(s.material)} - ${escapeHtml(s.colorName)}${priceInfo}</option>`;
                 }).join('');
+        }
+
+        function renderQuotePlates() {
+            const container = document.getElementById('quotePlatesContainer');
+            if (!container) return;
+            container.innerHTML = quotePlates.map((plate, pIdx) => `
+                <div class="bg-[#0b0d11] border border-bambu-border rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${escapeHtml(plate.name)}" oninput="updatePlateField('${plate.id}', 'name', this.value)"
+                            placeholder="Nome piatto"
+                            class="flex-1 bg-bambu-card border border-bambu-border rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-bambu-500">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[11px] text-gray-400">Ore</span>
+                            <input type="number" step="0.1" min="0" value="${plate.hours}" oninput="updatePlateField('${plate.id}', 'hours', Number(this.value) || 0)"
+                                class="w-16 bg-bambu-card border border-bambu-border rounded-lg px-2 py-1.5 text-sm text-white text-center focus:outline-none focus:border-bambu-500">
+                        </div>
+                        ${quotePlates.length > 1 ? `
+                            <button type="button" onclick="removeQuotePlate('${plate.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Rimuovi piatto">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="space-y-2">
+                        ${plate.filaments.map((fil) => `
+                            <div class="grid grid-cols-12 gap-2 items-center bg-bambu-card/60 border border-bambu-border/70 rounded-xl p-2">
+                                <div class="col-span-12 sm:col-span-6">
+                                    <select onchange="onPlateSpoolChange('${plate.id}', '${fil.id}', this.value)"
+                                        class="w-full bg-[#0b0d11] border border-bambu-border rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-bambu-500">
+                                        ${buildSpoolOptionsHtml(fil.spoolId)}
+                                    </select>
+                                </div>
+                                <div class="col-span-5 sm:col-span-3 flex items-center gap-1">
+                                    <input type="number" step="0.1" min="0" value="${fil.pricePerKg}" oninput="updatePlateFilamentField('${plate.id}', '${fil.id}', 'pricePerKg', Number(this.value) || 0)"
+                                        title="Costo €/kg"
+                                        class="w-full bg-[#0b0d11] border border-bambu-border rounded-lg px-2 py-1.5 text-xs text-white text-center focus:outline-none focus:border-bambu-500">
+                                    <span class="text-[10px] text-gray-400 shrink-0">€/kg</span>
+                                </div>
+                                <div class="col-span-5 sm:col-span-2 flex items-center gap-1">
+                                    <input type="number" step="0.1" min="0" value="${fil.weight}" oninput="updatePlateFilamentField('${plate.id}', '${fil.id}', 'weight', Number(this.value) || 0)"
+                                        title="Grammi usati"
+                                        class="w-full bg-[#0b0d11] border border-bambu-border rounded-lg px-2 py-1.5 text-xs text-white text-center focus:outline-none focus:border-bambu-500">
+                                    <span class="text-[10px] text-gray-400 shrink-0">g</span>
+                                </div>
+                                <div class="col-span-2 sm:col-span-1 flex justify-end">
+                                    ${plate.filaments.length > 1 ? `
+                                        <button type="button" onclick="removePlateFilament('${plate.id}', '${fil.id}')" class="p-1 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10" title="Rimuovi filamento">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button type="button" onclick="addPlateFilament('${plate.id}')" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        <span>Aggiungi filamento a ${escapeHtml(plate.name || 'Piatto ' + (pIdx + 1))}</span>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.addQuotePlate = function() {
+            quotePlates.push(createDefaultPlate(quotePlates.length + 1));
+            renderQuotePlates();
+            calculateQuote();
+        };
+
+        window.removeQuotePlate = function(plateId) {
+            if (quotePlates.length <= 1) return;
+            quotePlates = quotePlates.filter(p => p.id !== plateId);
+            renderQuotePlates();
+            calculateQuote();
+        };
+
+        window.updatePlateField = function(plateId, field, value) {
+            const p = quotePlates.find(x => x.id === plateId);
+            if (!p) return;
+            p[field] = value;
+            calculateQuote();
+        };
+
+        window.addPlateFilament = function(plateId) {
+            const p = quotePlates.find(x => x.id === plateId);
+            if (!p) return;
+            p.filaments.push({
+                id: 'fil-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                spoolId: '',
+                pricePerKg: 22,
+                weight: 10
+            });
+            renderQuotePlates();
+            calculateQuote();
+        };
+
+        window.removePlateFilament = function(plateId, filId) {
+            const p = quotePlates.find(x => x.id === plateId);
+            if (!p || p.filaments.length <= 1) return;
+            p.filaments = p.filaments.filter(f => f.id !== filId);
+            renderQuotePlates();
+            calculateQuote();
+        };
+
+        window.updatePlateFilamentField = function(plateId, filId, field, value) {
+            const p = quotePlates.find(x => x.id === plateId);
+            const f = p?.filaments.find(x => x.id === filId);
+            if (!f) return;
+            f[field] = value;
+            calculateQuote();
+        };
+
+        window.onPlateSpoolChange = function(plateId, filId, spoolId) {
+            const p = quotePlates.find(x => x.id === plateId);
+            const f = p?.filaments.find(x => x.id === filId);
+            if (!f) return;
+            f.spoolId = spoolId;
+            if (spoolId) {
+                const spool = spools.find(s => s.id === spoolId);
+                if (spool) {
+                    if (spool.price && spool.initialWeight) {
+                        f.pricePerKg = Number(((Number(spool.price) / Number(spool.initialWeight)) * 1000).toFixed(2));
+                    }
+                    // Adegua il profilo energetico se è il primo filamento del primo piatto
+                    if (quotePlates[0]?.id === plateId && quotePlates[0].filaments[0]?.id === filId) {
+                        const mat = (spool.material || '').toUpperCase();
+                        const profileSelect = document.getElementById('qMaterialProfile');
+                        if (mat.includes('ABS') || mat.includes('ASA') || mat.includes('PA') || mat.includes('PC') || mat.includes('PPS')) profileSelect.value = '1.35';
+                        else if (mat.includes('PETG')) profileSelect.value = '1.15';
+                        else if (mat.includes('TPU')) profileSelect.value = '0.95';
+                        else profileSelect.value = '1.0';
+                        onQuotePrinterOrMaterialChange();
+                    }
+                }
+            }
+            renderQuotePlates();
+            calculateQuote();
+        };
+
+        window.openQuoteModal = function() {
+            if (!quotePlates || quotePlates.length === 0) {
+                quotePlates = [createDefaultPlate(1)];
+            }
             document.getElementById('quoteModal').classList.remove('hidden');
+            renderQuotePlates();
             calculateQuote();
             renderSavedQuotes();
             lucide.createIcons();
@@ -1522,24 +1671,6 @@
 
         window.closeQuoteModal = function() {
             document.getElementById('quoteModal').classList.add('hidden');
-        };
-
-        window.onQuoteSpoolChange = function() {
-            const id = document.getElementById('qSpoolSelect').value;
-            if (!id) return;
-            const spool = spools.find(s => s.id === id);
-            if (!spool) return;
-            if (spool.price && spool.initialWeight) {
-                document.getElementById('qFilamentPrice').value = ((Number(spool.price) / Number(spool.initialWeight)) * 1000).toFixed(2);
-            }
-            // Adegua automaticamente il profilo energetico in base al materiale della bobina scelta
-            const mat = (spool.material || '').toUpperCase();
-            const profileSelect = document.getElementById('qMaterialProfile');
-            if (mat.includes('ABS') || mat.includes('ASA') || mat.includes('PA') || mat.includes('PC') || mat.includes('PPS')) profileSelect.value = '1.35';
-            else if (mat.includes('PETG')) profileSelect.value = '1.15';
-            else if (mat.includes('TPU')) profileSelect.value = '0.95';
-            else profileSelect.value = '1.0';
-            onQuotePrinterOrMaterialChange();
         };
 
         window.onQuotePrinterOrMaterialChange = function() {
@@ -1560,10 +1691,24 @@
             return val.toFixed(2).replace('.', ',') + ' €';
         }
 
+        function getQuoteTotals() {
+            let totalWeight = 0;
+            let totalHours = 0;
+            let filamentCost = 0;
+            for (const p of quotePlates) {
+                totalHours += Number(p.hours) || 0;
+                for (const f of p.filaments) {
+                    const w = Number(f.weight) || 0;
+                    const price = Number(f.pricePerKg) || 0;
+                    totalWeight += w;
+                    filamentCost += (w / 1000) * price;
+                }
+            }
+            return { totalWeight: Math.round(totalWeight * 100) / 100, totalHours: Math.round(totalHours * 100) / 100, filamentCost };
+        }
+
         window.calculateQuote = function() {
-            const pricePerKg = Number(document.getElementById('qFilamentPrice').value) || 0;
-            const weightG = Number(document.getElementById('qWeight').value) || 0;
-            const hours = Number(document.getElementById('qHours').value) || 0;
+            const { totalHours, filamentCost } = getQuoteTotals();
             const energyRate = Number(document.getElementById('qEnergyRate').value) || 0;
             const watts = Number(document.getElementById('qWatts').value) || 0;
             const depreciationPerH = Number(document.getElementById('qDepreciation').value) || 0;
@@ -1574,9 +1719,8 @@
             const customPriceRaw = document.getElementById('qCustomPrice').value.trim();
             const hasCustomPrice = customPriceRaw !== '' && !isNaN(Number(customPriceRaw));
 
-            const filamentCost = (weightG / 1000) * pricePerKg;
-            const energyCost = (watts / 1000) * hours * energyRate;
-            const depreciationCost = hours * depreciationPerH;
+            const energyCost = (watts / 1000) * totalHours * energyRate;
+            const depreciationCost = totalHours * depreciationPerH;
             const subTotal = filamentCost + energyCost + depreciationCost + extraCost;
             const riskCost = subTotal * (riskPct / 100);
             const baseCost = subTotal + riskCost;
@@ -1622,12 +1766,12 @@
 
         window.saveCurrentQuote = async function() {
             const customPriceRaw = document.getElementById('qCustomPrice').value.trim();
+            const { totalWeight, totalHours } = getQuoteTotals();
             const quote = {
                 projectName: document.getElementById('qProjectName').value.trim() || 'Stampa 3D senza nome',
-                spoolId: document.getElementById('qSpoolSelect').value || '',
-                filamentPrice: Number(document.getElementById('qFilamentPrice').value) || 0,
-                weight: Number(document.getElementById('qWeight').value) || 0,
-                hours: Number(document.getElementById('qHours').value) || 0,
+                plates: JSON.parse(JSON.stringify(quotePlates)),
+                weight: totalWeight,
+                hours: totalHours,
                 printerPreset: document.getElementById('qPrinterPreset').value,
                 materialProfile: document.getElementById('qMaterialProfile').value,
                 watts: Number(document.getElementById('qWatts').value) || 0,
@@ -1664,10 +1808,22 @@
             const q = savedQuotes.find(item => item.id === id);
             if (!q) return;
             document.getElementById('qProjectName').value = q.projectName || '';
-            document.getElementById('qSpoolSelect').value = q.spoolId || '';
-            document.getElementById('qFilamentPrice').value = q.filamentPrice ?? 22;
-            document.getElementById('qWeight').value = q.weight ?? 50;
-            document.getElementById('qHours').value = q.hours ?? 2.5;
+            if (Array.isArray(q.plates) && q.plates.length > 0) {
+                quotePlates = JSON.parse(JSON.stringify(q.plates));
+            } else {
+                // Compatibilità con i vecchi preventivi a piatto singolo
+                quotePlates = [{
+                    id: 'plate-legacy-' + Date.now(),
+                    name: 'Piatto 1',
+                    hours: q.hours ?? 2.5,
+                    filaments: [{
+                        id: 'fil-legacy-' + Date.now(),
+                        spoolId: q.spoolId || '',
+                        pricePerKg: q.filamentPrice ?? 22,
+                        weight: q.weight ?? 50
+                    }]
+                }];
+            }
             document.getElementById('qPrinterPreset').value = q.printerPreset || '95';
             document.getElementById('qMaterialProfile').value = q.materialProfile || '1.0';
             document.getElementById('qWatts').value = q.watts ?? 95;
@@ -1678,6 +1834,7 @@
             document.getElementById('qMarkup').value = q.markup ?? 100;
             document.getElementById('qIncludeVat').checked = !!q.includeVat;
             document.getElementById('qCustomPrice').value = (q.customPrice !== null && q.customPrice !== undefined) ? q.customPrice : '';
+            renderQuotePlates();
             calculateQuote();
             showToast('Preventivo caricato!');
         };
@@ -1708,36 +1865,44 @@
                 listEl.innerHTML = '<p class="text-xs text-gray-500 italic">Nessun preventivo salvato. Usa "Salva Preventivo" per creare lo storico.</p>';
                 return;
             }
-            listEl.innerHTML = savedQuotes.map(q => `
+            listEl.innerHTML = savedQuotes.map(q => {
+                const platesLabel = Array.isArray(q.plates) && q.plates.length > 1 ? `${q.plates.length} piatti • ` : '';
+                return `
                 <div class="flex items-center justify-between gap-2 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2 text-xs">
                     <div class="min-w-0">
                         <p class="font-semibold text-white truncate">${escapeHtml(q.projectName)}</p>
-                        <p class="text-[11px] text-gray-400">${q.weight}g • ${q.hours}h • <span class="text-bambu-400 font-semibold">${escapeHtml(q.finalPriceText || '')}</span></p>
+                        <p class="text-[11px] text-gray-400">${platesLabel}${q.weight}g • ${q.hours}h • <span class="text-bambu-400 font-semibold">${escapeHtml(q.finalPriceText || '')}</span></p>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="loadSavedQuote('${q.id}')" class="px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium">Apri</button>
                         <button type="button" onclick="deleteSavedQuote('${q.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Elimina"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             lucide.createIcons();
         }
 
         window.copyQuoteSummary = function() {
             const project = document.getElementById('qProjectName').value.trim() || 'Stampa 3D personalizzata';
-            const weightG = Number(document.getElementById('qWeight').value) || 0;
-            const hours = Number(document.getElementById('qHours').value) || 0;
+            const { totalWeight, totalHours } = getQuoteTotals();
             const finalPrice = document.getElementById('qOutFinalPrice').textContent;
             const vatNote = document.getElementById('qOutVatNote').textContent;
-            const spoolSelect = document.getElementById('qSpoolSelect');
-            const materialLabel = spoolSelect.value ? spoolSelect.options[spoolSelect.selectedIndex].text.split(' (')[0] : 'Filamento personalizzato';
+
+            const plateLines = quotePlates.map((p, idx) => {
+                const fils = p.filaments.map(f => {
+                    const sp = spools.find(s => s.id === f.spoolId);
+                    const name = sp ? `${sp.brand} ${sp.material} ${sp.colorName}` : `Filamento (${f.pricePerKg}€/kg)`;
+                    return `  - ${name}: ${f.weight}g`;
+                }).join('\n');
+                return `${p.name || 'Piatto ' + (idx + 1)} (${p.hours}h):\n${fils}`;
+            }).join('\n');
 
             const text = [
                 `Preventivo Stampa 3D - ${project}`,
-                `Materiale: ${materialLabel}`,
-                `Peso stimato: ${weightG} g`,
-                `Tempo di stampa: ${hours} h`,
-                `Totale: ${finalPrice} (${vatNote})`
+                plateLines,
+                `Totale stimato: ${totalWeight} g • ${totalHours} h`,
+                `Prezzo finale: ${finalPrice} (${vatNote})`
             ].join('\n');
 
             const ta = document.createElement('textarea');
