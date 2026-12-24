@@ -87,20 +87,20 @@
         }
     </style>
 </head>
-<body class="min-h-screen pb-24 md:pb-12 selection:bg-bambu-500 selection:text-white">
+<body class="min-h-screen overflow-x-hidden pb-24 md:pb-12 selection:bg-bambu-500 selection:text-white">
 
     <!-- Header / Barra Superiore -->
     <header class="sticky top-0 z-30 bg-[#0b0d11]/90 backdrop-blur-md border-b border-bambu-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bambu-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-bambu-500/20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bambu-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-bambu-500/20 shrink-0">
                     <i data-lucide="disc" class="w-5 h-5 text-white"></i>
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-tight text-white leading-none">FilamentTracker</h1>
-                    <p class="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1.5">
-                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
-                        <span id="syncStatusText">Connessione Cloud...</span>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none truncate">FilamentTracker</h1>
+                    <p class="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1.5 truncate">
+                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse shrink-0"></span>
+                        <span id="syncStatusText" class="truncate">Connessione Cloud...</span>
                     </p>
                 </div>
             </div>
@@ -120,6 +120,12 @@
                 <button onclick="openQuoteModal()" class="flex items-center gap-2 bg-bambu-card hover:bg-gray-800 text-gray-200 border border-bambu-border font-medium text-sm px-3 sm:px-4 py-2 rounded-xl transition active:scale-95" title="Calcola Preventivo Stampa 3D">
                     <i data-lucide="calculator" class="w-4 h-4 text-bambu-400"></i>
                     <span class="hidden sm:inline">Preventivo</span>
+                </button>
+
+                <!-- Bottone Scarico Multi-Colore -->
+                <button onclick="openMultiDeductModal()" class="flex items-center gap-2 bg-bambu-card hover:bg-gray-800 text-gray-200 border border-bambu-border font-medium text-sm px-3 sm:px-4 py-2 rounded-xl transition active:scale-95" title="Sottrai più colori insieme">
+                    <i data-lucide="minus-circle" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden sm:inline">Scarico Multi</span>
                 </button>
 
                 <!-- Bottone Account Cloud (Google / Email) -->
@@ -189,22 +195,28 @@
 
         <!-- Barra di Ricerca e Filtri -->
         <section class="bg-bambu-card border border-bambu-border rounded-2xl p-3 sm:p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row gap-3">
-                <div class="relative flex-1">
+            <div class="flex flex-col lg:flex-row gap-3">
+                <div class="relative flex-1 min-w-0">
                     <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="searchInput" oninput="renderInventory()" placeholder="Cerca per marca, colore, materiale o note..." 
                         class="w-full bg-[#0b0d11] border border-bambu-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bambu-500 transition">
                 </div>
-                <div class="flex gap-2">
-                    <select id="filterMaterial" onchange="renderInventory()" class="flex-1 sm:w-44 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
+                <div class="grid grid-cols-2 sm:flex gap-2">
+                    <select id="filterMaterial" onchange="renderInventory()" class="w-full sm:w-44 min-w-0 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
                         <option value="all">Tutti i materiali</option>
                     </select>
-                    <select id="filterStatus" onchange="renderInventory()" class="flex-1 sm:w-44 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
+                    <select id="filterStatus" onchange="renderInventory()" class="w-full sm:w-40 min-w-0 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500">
                         <option value="all">Tutti gli stati</option>
                         <option value="Nuova">Nuova</option>
                         <option value="In uso">In uso</option>
                         <option value="In esaurimento">In esaurimento</option>
                         <option value="Esaurita">Esaurita</option>
+                    </select>
+                    <select id="sortOrder" onchange="renderInventory()" class="col-span-2 sm:col-span-1 w-full sm:w-44 min-w-0 bg-[#0b0d11] border border-bambu-border rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-bambu-500" title="Ordina filamenti">
+                        <option value="newest">Più recente</option>
+                        <option value="oldest">Meno recente</option>
+                        <option value="weight_desc">Quantità maggiore</option>
+                        <option value="weight_asc">Quantità minore</option>
                     </select>
                 </div>
             </div>
@@ -393,8 +405,8 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <input type="number" id="printWeightInput" step="0.01" min="0" placeholder="es. 42.5" oninput="updatePrintWeightPreview()"
-                        class="flex-1 bg-bambu-card border border-bambu-border rounded-xl px-3.5 py-2.5 text-base font-bold text-white text-center focus:outline-none focus:border-bambu-500">
-                    <button type="button" onclick="applyPrintWeightSubtraction()" class="touch-btn px-3.5 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-xs font-semibold transition active:scale-95">
+                        class="flex-1 min-w-0 w-full bg-bambu-card border border-bambu-border rounded-xl px-3.5 py-2.5 text-base font-bold text-white text-center focus:outline-none focus:border-bambu-500">
+                    <button type="button" onclick="applyPrintWeightSubtraction()" class="touch-btn shrink-0 px-3.5 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-xs font-semibold transition active:scale-95">
                         Sottrai
                     </button>
                 </div>
@@ -411,14 +423,16 @@
             <div>
                 <label class="block text-xs text-gray-400 mb-1">Oppure inserisci il peso esatto sulla bilancia (g):</label>
                 <div class="flex items-center gap-2">
-                    <input type="number" id="quickWeightInput" min="0" max="10000" step="0.01" class="flex-1 bg-[#0b0d11] border border-bambu-border rounded-xl px-4 py-3 text-lg font-bold text-white text-center focus:outline-none focus:border-bambu-500">
-                    <span class="text-gray-400 font-medium">g</span>
+                    <input type="number" id="quickWeightInput" min="0" max="10000" step="0.01" class="flex-1 min-w-0 w-full bg-[#0b0d11] border border-bambu-border rounded-xl px-4 py-3 text-lg font-bold text-white text-center focus:outline-none focus:border-bambu-500">
+                    <span class="text-gray-400 font-medium shrink-0">g</span>
                 </div>
             </div>
 
+            <div id="weightModalLastDeductions" class="hidden pt-1"></div>
+
             <div class="flex gap-2 pt-1">
-                <button onclick="closeWeightModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium transition">Annulla</button>
-                <button onclick="confirmQuickWeight()" class="flex-1 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-sm font-medium transition">Aggiorna</button>
+                <button type="button" onclick="closeWeightModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium transition">Annulla</button>
+                <button type="button" onclick="confirmQuickWeight()" class="flex-1 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-sm font-medium transition">Aggiorna</button>
             </div>
         </div>
     </div>
@@ -426,16 +440,11 @@
     <!-- MODALE: Conferma Eliminazione -->
     <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="bg-bambu-card border border-bambu-border w-full max-w-sm rounded-2xl p-5 animate-modal shadow-2xl space-y-4">
-            <div class="flex items-center gap-3 text-red-400">
-                <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
-                    <i data-lucide="trash-2" class="w-5 h-5"></i>
-                </div>
-                <h3 class="text-base font-bold text-white">Elimina bobina?</h3>
-            </div>
-            <p id="deleteModalText" class="text-sm text-gray-400">Questa azione rimuoverà definitivamente la bobina dal tuo inventario cloud.</p>
+            <h3 class="text-base font-bold text-white">Conferma eliminazione</h3>
+            <p id="deleteModalText" class="text-sm text-gray-300"></p>
             <div class="flex gap-2 pt-1">
-                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium transition">Annulla</button>
-                <button onclick="executeDelete()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">Elimina</button>
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium transition">Annulla</button>
+                <button type="button" onclick="executeDelete()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">Elimina</button>
             </div>
         </div>
     </div>
@@ -468,15 +477,22 @@
 
                 <!-- Piatti di Stampa (Multi-Piatto e Multi-Filamento) -->
                 <div class="space-y-3">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
                         <label class="text-xs font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
                             <i data-lucide="layers" class="w-3.5 h-3.5 text-bambu-400"></i>
                             <span>Piatti di stampa</span>
                         </label>
-                        <button type="button" onclick="addQuotePlate()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bambu-500/15 hover:bg-bambu-500/25 text-bambu-400 border border-bambu-500/30 text-xs font-semibold transition">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Aggiungi piatto</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 text-xs font-semibold transition">
+                                <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                                <span>Importa G-code</span>
+                                <input type="file" accept=".gcode,.gco,.txt" class="hidden" onchange="handleGcodeForQuote(event)">
+                            </label>
+                            <button type="button" onclick="addQuotePlate()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bambu-500/15 hover:bg-bambu-500/25 text-bambu-400 border border-bambu-500/30 text-xs font-semibold transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Aggiungi piatto</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="quotePlatesContainer" class="space-y-3"></div>
                 </div>
@@ -686,6 +702,57 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: Scarico Multi-Colore (stampa multicolore AMS) -->
+    <div id="multiDeductModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-bambu-card border border-bambu-border w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto animate-modal shadow-2xl">
+            <div class="sticky top-0 bg-bambu-card border-b border-bambu-border px-5 py-4 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-white leading-tight">Scarico Multi-Colore</h2>
+                        <p class="text-[11px] text-gray-400">Sottrai i grammi di più colori in un solo clic</p>
+                    </div>
+                </div>
+                <button onclick="closeMultiDeductModal()" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <label class="w-full cursor-pointer py-2.5 px-3 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-xs font-semibold text-blue-300 transition flex items-center justify-center gap-2">
+                    <i data-lucide="file-up" class="w-4 h-4"></i>
+                    <span>Importa G-code (rileva grammi automaticamente)</span>
+                    <input type="file" accept=".gcode,.gco,.txt" class="hidden" onchange="handleGcodeForMultiDeduct(event)">
+                </label>
+
+                <div id="multiDeductRows" class="space-y-2.5"></div>
+
+                <!-- Riepilogo anteprima sottrazione multi-colore -->
+                <div id="multiDeductSummary" class="hidden bg-[#0b0d11] border border-bambu-border rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+                    <span class="text-gray-400">Totale da sottrarre:</span>
+                    <span id="multiDeductTotal" class="font-bold text-amber-400">0 g</span>
+                </div>
+
+                <button type="button" onclick="addMultiDeductRow()" class="w-full py-2.5 rounded-xl border border-dashed border-bambu-border hover:border-bambu-500/50 text-xs font-semibold text-bambu-400 hover:bg-bambu-500/5 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Aggiungi un altro colore</span>
+                </button>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeMultiDeductModal()" class="flex-1 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium transition">
+                        Annulla
+                    </button>
+                    <button type="button" onclick="applyMultiDeduct()" class="flex-1 py-3 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-sm font-medium transition shadow-lg shadow-bambu-500/20 flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Sottrai Tutti</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -952,6 +1019,20 @@
             emptyState?.classList.add('hidden');
 
             const groups = groupSpools(filtered);
+            const sortOrder = document.getElementById('sortOrder')?.value || 'newest';
+            groups.sort((a, b) => {
+                const sa = a.primary;
+                const sb = b.primary;
+                if (sortOrder === 'oldest') {
+                    return (Number(sa.updatedAt) || 0) - (Number(sb.updatedAt) || 0);
+                } else if (sortOrder === 'weight_desc') {
+                    return (Number(sb.remainingWeight) || 0) - (Number(sa.remainingWeight) || 0);
+                } else if (sortOrder === 'weight_asc') {
+                    return (Number(sa.remainingWeight) || 0) - (Number(sb.remainingWeight) || 0);
+                } else {
+                    return (Number(sb.updatedAt) || 0) - (Number(sa.updatedAt) || 0);
+                }
+            });
             const showTable = viewMode === 'table' && window.innerWidth >= 768;
 
             // Aggiorna stile bottoni toggle vista
@@ -985,6 +1066,7 @@
                                             ${g.count > 1 ? `<button type="button" onclick="toggleGroupExpand('${safeKey}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 transition">x${g.count} <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i></button>` : ''}
                                         </div>
                                         ${s.notes ? `<p class="text-[11px] text-gray-400 truncate max-w-xs">${escapeHtml(s.notes)}</p>` : ''}
+                                        ${renderLastDeductionsHtml(s)}
                                     </div>
                                 </div>
                             </td>
@@ -1068,6 +1150,7 @@
                                 </div>
                             </div>
                             ${s.notes ? `<p class="text-xs text-gray-400 line-clamp-2">${escapeHtml(s.notes)}</p>` : ''}
+                            ${renderLastDeductionsHtml(s)}
                             <div class="flex items-center gap-1.5 pt-1">
                                 <button onclick="quickAdjustWeight('${s.id}', -10)" class="touch-btn flex-1 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold border border-gray-700/80 active:scale-95 transition">-10g</button>
                                 <button onclick="quickAdjustWeight('${s.id}', -50)" class="touch-btn flex-1 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold border border-gray-700/80 active:scale-95 transition">-50g</button>
@@ -1345,6 +1428,17 @@
             document.getElementById('quickWeightInput').value = currentW;
             document.getElementById('printWeightInput').value = '';
             document.getElementById('printWeightPreview').classList.add('hidden');
+            const histEl = document.getElementById('weightModalLastDeductions');
+            const histHtml = renderLastDeductionsHtml(spool);
+            if (histEl) {
+                if (histHtml) {
+                    histEl.innerHTML = histHtml;
+                    histEl.classList.remove('hidden');
+                } else {
+                    histEl.innerHTML = '';
+                    histEl.classList.add('hidden');
+                }
+            }
             document.getElementById('weightModal').classList.remove('hidden');
             lucide.createIcons();
         };
@@ -1399,16 +1493,24 @@
 
         async function saveNewWeight(spool, newWeight) {
             const newStatus = computeAutoStatus(newWeight, spool.initialWeight || 1000);
+            const prevWeight = Number(spool.remainingWeight) || 0;
+            const deducted = Math.round((prevWeight - newWeight) * 100) / 100;
+            let lastDeductions = Array.isArray(spool.lastDeductions) ? [...spool.lastDeductions] : [];
+            if (deducted > 0) {
+                lastDeductions = [deducted, ...lastDeductions].slice(0, 3);
+            }
             try {
                 if (db && currentUser) {
                     await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filaments', spool.id), {
                         remainingWeight: newWeight,
                         status: newStatus,
+                        lastDeductions,
                         updatedAt: Date.now()
                     });
                 } else {
                     spool.remainingWeight = newWeight;
                     spool.status = newStatus;
+                    spool.lastDeductions = lastDeductions;
                     saveLocalSpools();
                     renderInventory();
                 }
@@ -1417,6 +1519,13 @@
                 console.error(err);
                 showToast('Errore aggiornamento peso', true);
             }
+        }
+
+        function renderLastDeductionsHtml(spool) {
+            const list = Array.isArray(spool.lastDeductions) ? spool.lastDeductions.slice(0, 3) : [];
+            if (list.length === 0) return '';
+            const badges = list.map(v => `<span class="px-1.5 py-0.5 rounded bg-gray-800/90 text-gray-300 border border-bambu-border text-[10px] font-medium">-${Math.round(Number(v) * 100) / 100}g</span>`).join('');
+            return `<div class="flex items-center gap-1 flex-wrap mt-1"><span class="text-[10px] text-gray-500">Ultimi usi:</span>${badges}</div>`;
         }
 
         window.openDeleteModal = function(id) {
@@ -1528,14 +1637,14 @@
                     <div class="flex items-center gap-2">
                         <input type="text" value="${escapeHtml(plate.name)}" oninput="updatePlateField('${plate.id}', 'name', this.value)"
                             placeholder="Nome piatto"
-                            class="flex-1 bg-bambu-card border border-bambu-border rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-bambu-500">
+                            class="flex-1 min-w-0 bg-bambu-card border border-bambu-border rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-bambu-500">
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="text-[11px] text-gray-400">Ore</span>
                             <input type="number" step="0.1" min="0" value="${plate.hours}" oninput="updatePlateField('${plate.id}', 'hours', Number(this.value) || 0)"
-                                class="w-16 bg-bambu-card border border-bambu-border rounded-lg px-2 py-1.5 text-sm text-white text-center focus:outline-none focus:border-bambu-500">
+                                class="w-16 min-w-0 bg-bambu-card border border-bambu-border rounded-lg px-2 py-1.5 text-sm text-white text-center focus:outline-none focus:border-bambu-500">
                         </div>
                         ${quotePlates.length > 1 ? `
-                            <button type="button" onclick="removeQuotePlate('${plate.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Rimuovi piatto">
+                            <button type="button" onclick="removeQuotePlate('${plate.id}')" class="p-1.5 shrink-0 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10" title="Rimuovi piatto">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         ` : ''}
@@ -1923,6 +2032,279 @@
         window.addEventListener('resize', () => {
             if (spools.length > 0) renderInventory();
         });
+
+        // --- SCARICO MULTI-COLORE (AMS) ---
+        let multiDeductRows = [];
+
+        window.openMultiDeductModal = function() {
+            if (spools.length === 0) {
+                showToast('Aggiungi prima almeno una bobina', true);
+                return;
+            }
+            multiDeductRows = [
+                { id: 'md-' + Date.now() + '-1', spoolId: spools[0]?.id || '', weight: '' },
+                { id: 'md-' + Date.now() + '-2', spoolId: spools[1]?.id || spools[0]?.id || '', weight: '' }
+            ];
+            renderMultiDeductRows();
+            document.getElementById('multiDeductModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeMultiDeductModal = function() {
+            document.getElementById('multiDeductModal').classList.add('hidden');
+        };
+
+        window.addMultiDeductRow = function() {
+            multiDeductRows.push({
+                id: 'md-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                spoolId: spools[0]?.id || '',
+                weight: ''
+            });
+            renderMultiDeductRows();
+        };
+
+        window.removeMultiDeductRow = function(rowId) {
+            if (multiDeductRows.length <= 1) return;
+            multiDeductRows = multiDeductRows.filter(r => r.id !== rowId);
+            renderMultiDeductRows();
+        };
+
+        window.updateMultiDeductRow = function(rowId, field, value) {
+            const row = multiDeductRows.find(r => r.id === rowId);
+            if (!row) return;
+            row[field] = value;
+            updateMultiDeductPreviews();
+        };
+
+        function getMultiDeductPreviewText(row) {
+            const sp = spools.find(s => s.id === row.spoolId);
+            if (!sp) return { html: '', isLow: false };
+            const current = Math.round((Number(sp.remainingWeight) || 0) * 100) / 100;
+            const used = Number(row.weight);
+            if (isNaN(used) || used <= 0) {
+                return { html: `<span class="text-gray-500">Attuale: ${current}g</span>`, isLow: false };
+            }
+            const next = Math.max(0, Math.round((current - used) * 100) / 100);
+            const colorCls = next <= 0 ? 'text-red-400' : (next < 200 ? 'text-amber-400' : 'text-bambu-400');
+            return {
+                html: `<span class="text-gray-400">${current}g − ${used}g →</span> <span class="font-semibold ${colorCls}">${next}g rimanenti</span>`,
+                isLow: next <= 0
+            };
+        }
+
+        function updateMultiDeductPreviews() {
+            let totalUsed = 0;
+            for (const row of multiDeductRows) {
+                const used = Number(row.weight);
+                if (!isNaN(used) && used > 0) totalUsed += used;
+                const el = document.getElementById('md-preview-' + row.id);
+                if (el) {
+                    const info = getMultiDeductPreviewText(row);
+                    el.innerHTML = info.html;
+                }
+            }
+            const summary = document.getElementById('multiDeductSummary');
+            const totalEl = document.getElementById('multiDeductTotal');
+            if (summary && totalEl) {
+                if (totalUsed > 0) {
+                    totalEl.textContent = `-${Math.round(totalUsed * 100) / 100} g`;
+                    summary.classList.remove('hidden');
+                } else {
+                    summary.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderMultiDeductRows() {
+            const container = document.getElementById('multiDeductRows');
+            if (!container) return;
+            const optionsHtml = (selectedId) => spools.map(s => {
+                const rem = Math.round((Number(s.remainingWeight) || 0) * 100) / 100;
+                const sel = s.id === selectedId ? ' selected' : '';
+                return `<option value="${s.id}"${sel}>${escapeHtml(s.brand)} ${escapeHtml(s.material)} - ${escapeHtml(s.colorName)} (${rem}g)</option>`;
+            }).join('');
+
+            container.innerHTML = multiDeductRows.map((row) => {
+                const info = getMultiDeductPreviewText(row);
+                return `
+                <div class="bg-[#0b0d11] border border-bambu-border rounded-xl p-2.5 space-y-1.5">
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                        <div class="col-span-7 sm:col-span-8">
+                            <select onchange="updateMultiDeductRow('${row.id}', 'spoolId', this.value)"
+                                class="w-full bg-bambu-card border border-bambu-border rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-bambu-500">
+                                ${optionsHtml(row.spoolId)}
+                            </select>
+                        </div>
+                        <div class="col-span-4 sm:col-span-3 flex items-center gap-1">
+                            <input type="number" step="0.01" min="0" placeholder="g" value="${escapeHtml(String(row.weight || ''))}"
+                                oninput="updateMultiDeductRow('${row.id}', 'weight', this.value)"
+                                class="w-full bg-bambu-card border border-bambu-border rounded-lg px-2 py-2 text-xs font-bold text-white text-center focus:outline-none focus:border-bambu-500">
+                            <span class="text-[11px] text-gray-400">g</span>
+                        </div>
+                        <div class="col-span-1 flex justify-end">
+                            ${multiDeductRows.length > 1 ? `
+                                <button type="button" onclick="removeMultiDeductRow('${row.id}')" class="p-1 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10" title="Rimuovi riga">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div id="md-preview-${row.id}" class="text-[11px] px-1">${info.html}</div>
+                </div>
+            `;
+            }).join('');
+            updateMultiDeductPreviews();
+            lucide.createIcons();
+        }
+
+        window.applyMultiDeduct = async function() {
+            const totalsBySpool = new Map();
+            for (const row of multiDeductRows) {
+                const w = Number(row.weight);
+                if (!row.spoolId || isNaN(w) || w <= 0) continue;
+                totalsBySpool.set(row.spoolId, (totalsBySpool.get(row.spoolId) || 0) + w);
+            }
+
+            if (totalsBySpool.size === 0) {
+                showToast('Inserisci almeno un peso valido', true);
+                return;
+            }
+
+            let updatedCount = 0;
+            for (const [spoolId, used] of totalsBySpool.entries()) {
+                const spool = spools.find(s => s.id === spoolId);
+                if (!spool) continue;
+                const newWeight = Math.max(0, Math.round(((Number(spool.remainingWeight) || 0) - used) * 100) / 100);
+                await saveNewWeight(spool, newWeight);
+                updatedCount++;
+            }
+
+            closeMultiDeductModal();
+            showToast(`Aggiornate ${updatedCount} bobine!`);
+        };
+
+        // --- LETTURA AUTOMATICA FILE .GCODE (Bambu Studio / OrcaSlicer / PrusaSlicer / Cura) ---
+        function parseGcodeMetadata(text) {
+            const weights = [];
+            let hours = null;
+
+            // 1. Estrai grammi usati per filamento (supporta più colori separati da virgola)
+            const weightPatterns = [
+                /total filament used \[g\]\s*=\s*([0-9.,\s]+)/i,
+                /filament used \[g\]\s*=\s*([0-9.,\s]+)/i,
+                /filament weight \[g\]\s*=\s*([0-9.,\s]+)/i
+            ];
+            for (const regex of weightPatterns) {
+                const match = text.match(regex);
+                if (match && match[1]) {
+                    const nums = match[1]
+                        .split(',')
+                        .map(s => Number(s.trim()))
+                        .filter(n => !isNaN(n) && n > 0.01);
+                    if (nums.length > 0) {
+                        weights.push(...nums.map(n => Math.round(n * 100) / 100));
+                        break;
+                    }
+                }
+            }
+
+            // Fallback per Cura (;TIME:secondi e ;Filament used:Xm)
+            if (weights.length === 0) {
+                const curaWeight = text.match(/;\s*Filament used:\s*([0-9.]+)\s*m/i);
+                if (curaWeight && Number(curaWeight[1]) > 0) {
+                    // Stima approssimativa per PLA 1.75mm (~2.98 g/m)
+                    weights.push(Math.round(Number(curaWeight[1]) * 2.98 * 100) / 100);
+                }
+            }
+
+            // 2. Estrai tempo stimato di stampa
+            const timeRegex = /(?:model printing time|estimated printing time(?:\s*\([^)]*\))?)\s*=\s*([^\r\n;]+)/i;
+            const timeMatch = text.match(timeRegex);
+            if (timeMatch && timeMatch[1]) {
+                const tStr = timeMatch[1];
+                let totalSec = 0;
+                const d = tStr.match(/(\d+)\s*d/i);
+                const h = tStr.match(/(\d+)\s*h/i);
+                const m = tStr.match(/(\d+)\s*m/i);
+                const s = tStr.match(/(\d+)\s*s/i);
+                if (d) totalSec += Number(d[1]) * 86400;
+                if (h) totalSec += Number(h[1]) * 3600;
+                if (m) totalSec += Number(m[1]) * 60;
+                if (s) totalSec += Number(s[1]);
+                if (totalSec > 0) hours = Math.round((totalSec / 3600) * 100) / 100;
+            } else {
+                const curaTime = text.match(/;\s*TIME:\s*(\d+)/i);
+                if (curaTime && Number(curaTime[1]) > 0) {
+                    hours = Math.round((Number(curaTime[1]) / 3600) * 100) / 100;
+                }
+            }
+
+            return { weights, hours };
+        }
+
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => reject(reader.error);
+                reader.readAsText(file);
+            });
+        }
+
+        window.handleGcodeForMultiDeduct = async function(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const text = await readFileAsText(file);
+                const { weights } = parseGcodeMetadata(text);
+                if (weights.length === 0) {
+                    showToast('Nessun peso filamento trovato nel G-code', true);
+                    return;
+                }
+                multiDeductRows = weights.map((w, idx) => ({
+                    id: 'md-gc-' + Date.now() + '-' + idx,
+                    spoolId: spools[idx]?.id || spools[0]?.id || '',
+                    weight: w
+                }));
+                renderMultiDeductRows();
+                showToast(`Rilevati ${weights.length} filamenti da ${file.name}!`);
+            } catch (err) {
+                showToast('Errore lettura file G-code', true);
+            }
+        };
+
+        window.handleGcodeForQuote = async function(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const text = await readFileAsText(file);
+                const { weights, hours } = parseGcodeMetadata(text);
+                if (weights.length === 0 && hours === null) {
+                    showToast('Dati non trovati nel file G-code', true);
+                    return;
+                }
+                const cleanName = file.name.replace(/\.(gcode|gco|txt)$/i, '');
+                const newPlate = {
+                    id: 'plate-gc-' + Date.now(),
+                    name: cleanName || `Piatto ${quotePlates.length + 1}`,
+                    hours: hours !== null ? hours : 1,
+                    filaments: (weights.length > 0 ? weights : [0]).map((w, idx) => ({
+                        id: 'fil-gc-' + Date.now() + '-' + idx,
+                        spoolId: '',
+                        pricePerKg: 22,
+                        weight: w
+                    }))
+                };
+                quotePlates.push(newPlate);
+                renderQuotePlates();
+                calculateQuote();
+                showToast(`Aggiunto piatto da G-code (${weights.length} colori${hours !== null ? `, ${hours}h` : ''})`);
+            } catch (err) {
+                showToast('Errore lettura file G-code', true);
+            }
+        };
 
         window.onload = () => {
             populateMaterialSelects();
