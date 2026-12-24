@@ -1020,17 +1020,18 @@
 
             const groups = groupSpools(filtered);
             const sortOrder = document.getElementById('sortOrder')?.value || 'newest';
+            const getGroupTotalWeight = (g) => g.items.reduce((sum, item) => sum + (Number(item.remainingWeight) || 0), 0);
+            const getGroupLatestUpdate = (g) => Math.max(...g.items.map(item => Number(item.updatedAt) || 0));
+            const getGroupOldestUpdate = (g) => Math.min(...g.items.map(item => Number(item.updatedAt) || 0));
             groups.sort((a, b) => {
-                const sa = a.primary;
-                const sb = b.primary;
                 if (sortOrder === 'oldest') {
-                    return (Number(sa.updatedAt) || 0) - (Number(sb.updatedAt) || 0);
+                    return getGroupOldestUpdate(a) - getGroupOldestUpdate(b);
                 } else if (sortOrder === 'weight_desc') {
-                    return (Number(sb.remainingWeight) || 0) - (Number(sa.remainingWeight) || 0);
+                    return getGroupTotalWeight(b) - getGroupTotalWeight(a);
                 } else if (sortOrder === 'weight_asc') {
-                    return (Number(sa.remainingWeight) || 0) - (Number(sb.remainingWeight) || 0);
+                    return getGroupTotalWeight(a) - getGroupTotalWeight(b);
                 } else {
-                    return (Number(sb.updatedAt) || 0) - (Number(sa.updatedAt) || 0);
+                    return getGroupLatestUpdate(b) - getGroupLatestUpdate(a);
                 }
             });
             const showTable = viewMode === 'table' && window.innerWidth >= 768;
